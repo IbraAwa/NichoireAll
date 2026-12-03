@@ -24,28 +24,47 @@ nichoir-workspace/
 - Le **back** reçoit les demandes, vérifie, et parle à la base.
 - Ils se parlent en **JSON**.
 
-## Démarrer
+## Démarrer (pas à pas, en 10 étapes)
 
-**Installer Python** (une seule fois) : sur https://www.python.org/downloads, cliquez sur le gros bouton jaune.
-Dans l'installeur, **cochez « Add python.exe to PATH »**, puis « Install Now ». Pas besoin d'être administrateur.
-Pas le droit d'installer un programme ? Prenez « Python 3.13 » dans le Microsoft Store.
+Le détail illustré, écran par écran, est dans les slides du Jour 2 (partie 05 « Installer le projet »).
 
-Pas de Node.js à installer : le front s'ouvre d'un double-clic.
+**Une seule fois :**
 
-**1. Le back** — dans un terminal VS Code (Terminal → Nouveau terminal) :
+1. **Installer Python** : sur https://www.python.org/downloads, gros bouton jaune. Dans l'installeur, **cochez « Add python.exe to PATH »**, puis « Install Now ». Pas besoin d'être administrateur. (Pas le droit d'installer ? « Python 3.13 » dans le Microsoft Store.)
+2. **Installer Git** : sur https://git-scm.com, « Download for Windows », puis Next, Next… sans rien changer. **Fermez et rouvrez VS Code** ensuite.
+3. **Ouvrir le terminal** : dans VS Code, menu Terminal → Nouveau terminal.
+4. **Copier le projet** :
+   ```powershell
+   cd Documents
+   git clone https://github.com/IbraAwa/NichoireAll
+   ```
+   (Pas de Git ? Sur GitHub : bouton vert Code → Download ZIP → clic droit → Extraire tout.)
+5. **Ouvrir le dossier** : Fichier → Ouvrir le dossier… → Documents → NichoireAll. À gauche, vous devez voir `back` et `front`.
+6. **Débloquer Windows** (Execution Policy) — sinon l'étape 8 affiche « l'exécution de scripts est désactivée » :
+   ```powershell
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+   ```
+   Si une question s'affiche, tapez `O` puis Entrée. Toujours bloqué ? Dans le terminal, flèche ˅ à côté du + → **Command Prompt** : les commandes suivantes y marchent pareil.
+7. **Créer le venv** (la trousse du projet) :
+   ```powershell
+   cd back
+   python -m venv .venv
+   ```
+8. **Activer le venv** : `.venv\Scripts\activate` → la ligne doit commencer par `(.venv)`. (Mac : `source .venv/bin/activate`)
+9. **Installer Flask** : `pip install -r requirements.txt` → « Successfully installed ».
+10. **Lancer l'API** : `python run.py`, puis ouvrez http://localhost:8000/nichoirs. Laissez ce terminal ouvert (Ctrl + C pour arrêter).
 
-```bash
+**Le front** : double-cliquez sur `front/index.html`. Pas de Node.js à installer.
+
+**Les fois suivantes :**
+
+```powershell
 cd back
-pip install -r requirements.txt     # une seule fois : installe Flask
+.venv\Scripts\activate
 python run.py
 ```
 
-Laisse ce terminal ouvert : c'est ton API. Teste-la en ouvrant http://localhost:8000/nichoirs dans le navigateur.
-
-**2. Le front** — double-clique sur `front/index.html`. C'est tout.
-
-> Les fois suivantes : `cd back` puis `python run.py`.
-> Remettre la base comme au début : `python reset_db.py` (dans le dossier `back`).
+> Remettre la base comme au début : `python reset_db.py` (dans le dossier `back`, venv activé).
 
 ## Les routes de l'API
 
@@ -117,7 +136,10 @@ Si une image ne charge pas (pas d'internet), un oiseau dessiné la remplace : c'
 |---|---|
 | « API injoignable » sur le site | Le terminal avec `python run.py` est fermé ou affiche une erreur |
 | `python` n'est pas reconnu | Réinstalle Python en cochant « Add python.exe to PATH » |
-| `No module named flask` | Tu as oublié `pip install -r requirements.txt` (dans le dossier `back`) |
+| `No module named flask` | Pas de `(.venv)` au début de la ligne : `.venv\Scripts\activate`. Ou `pip install -r requirements.txt` oublié |
+| « l'exécution de scripts est désactivée » | Étape 6 (`Set-ExecutionPolicy`), ou passe au terminal Command Prompt |
+| `git` n'est pas reconnu | Installe Git (étape 2), puis ferme et rouvre VS Code |
+| Impossible de trouver le chemin « Documents » | Tes Documents sont dans OneDrive : `cd OneDrive\Documents` |
 | `pip` n'est pas reconnu | Tape `python -m pip install -r requirements.txt` |
 | `python` ouvre le Microsoft Store | La case « Add python.exe to PATH » n'était pas cochée : relance l'installeur |
 | Rien ne change sur le site après une modification du JS | Recharge la page : Ctrl + F5 |
