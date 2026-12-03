@@ -58,8 +58,8 @@ Avec des câbles **femelle-femelle**, pas besoin de plaque : un câble direct de
 crontab -e
 ```
 
-Ajoutez en bas (en remplaçant `eleve` par votre nom d'utilisateur) :
+Ajoutez en bas (`~` = votre dossier personnel : la ligne est la même pour tous les groupes) :
 
 ```
-@reboot sleep 30 && cd /home/eleve/NichoireAll/raspberry && python3 -u 4_nichoir.py >> nichoir.log 2>&1
+@reboot sleep 30 && cd ~/NichoireAll/raspberry && python3 -u 4_nichoir.py >> nichoir.log 2>&1
 ```
