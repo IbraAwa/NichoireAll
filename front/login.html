@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Ailes de l'École · Connexion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="entete">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 120 80" width="60" height="40" aria-hidden="true">
+          <ellipse cx="55" cy="45" rx="32" ry="20" fill="#2B2A26"/>
+          <circle cx="85" cy="30" r="13" fill="#2B2A26"/>
+          <polygon points="96,30 110,33 96,36" fill="#B5562C"/>
+          <polygon points="25,42 4,30 8,54" fill="#2B2A26"/>
+          <circle cx="88" cy="27" r="2.5" fill="#F4EEDF"/>
+        </svg>
+        <span>Les Ailes de l'École</span>
+      </a>
+      <nav>
+        <a href="index.html">Nichoirs</a>
+      </nav>
+    </header>
+
+    <main class="connexion cadre">
+      <p class="sur-titre">Professeur ou élève</p>
+      <h1>Se connecter</h1>
+      <p>Connecté, tu peux ajouter, modifier et supprimer des nichoirs et des photos.</p>
+
+      <form class="formulaire" id="form-connexion">
+        <label>Nom d'utilisateur
+          <input type="text" id="username" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+          <input type="password" id="password" autocomplete="current-password" required>
+        </label>
+        <p class="message-erreur" id="erreur"></p>
+        <button class="bouton" type="submit">Se connecter</button>
+      </form>
+
+      <p><a href="index.html">Continuer en visiteur</a> : tu pourras tout regarder, sans rien modifier.</p>
+    </main>
+
+  </div>
+
+  <script src="commun.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

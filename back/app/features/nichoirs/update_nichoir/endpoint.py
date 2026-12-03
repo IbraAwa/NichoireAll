@@ -1,11 +1,14 @@
 from flask import Blueprint, jsonify, request
 
+from app.securite import connexion_requise
+
 from . import handler
 
 bp = Blueprint("update_nichoir", __name__)
 
 
 @bp.put("/nichoirs/<int:nichoir_id>")
+@connexion_requise   # visiteur : 401. Professeur ou élève : OK
 def update_nichoir(nichoir_id):
     """Modifie un nichoir. Corps JSON : {"name": "Nouveau nom", "location": "Nouveau lieu"}"""
     body = request.get_json(silent=True) or {}

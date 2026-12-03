@@ -1,11 +1,14 @@
 from flask import Blueprint, jsonify, request
 
+from app.securite import connexion_requise
+
 from . import handler
 
 bp = Blueprint("create_nichoir", __name__)
 
 
 @bp.post("/nichoirs")
+@connexion_requise   # visiteur : 401. Professeur ou élève : OK
 def create_nichoir():
     """Ajoute un nichoir. Corps JSON : {"name": "Nichoir 4", "location": "Potager"}"""
     body = request.get_json(silent=True) or {}

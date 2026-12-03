@@ -14,6 +14,7 @@ from gpiozero import MotionSensor
 from picamera2 import Picamera2
 
 from config import API_URL, NICHOIR_ID, PAUSE_APRES_PHOTO, PIR_GPIO, TAILLE_PHOTO
+from connexion import se_connecter
 
 DOSSIER_PHOTOS = Path("photos")   # une copie de chaque photo reste aussi sur le Raspberry
 DOSSIER_PHOTOS.mkdir(exist_ok=True)
@@ -30,13 +31,18 @@ def prendre_photo(camera):
 def envoyer_photo(chemin):
     """Envoie la photo à l'API. Renvoie True si elle est bien arrivée."""
     try:
+        entete = se_connecter()   # un jeton neuf à chaque envoi : il n'expire jamais en route
         with open(chemin, "rb") as fichier:
             reponse = requests.post(
                 f"{API_URL}/photos",
                 data={"nichoir_id": NICHOIR_ID},
                 files={"photo": (chemin.name, fichier, "image/jpeg")},
+                headers=entete,
                 timeout=90,
             )
+    except RuntimeError as erreur:
+        print("   ✗", erreur)
+        return False
     except requests.RequestException as erreur:
         print("   ✗ API injoignable :", erreur)
         return False

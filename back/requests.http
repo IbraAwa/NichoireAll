@@ -1,3 +1,26 @@
+### =====================================================
+### CONNEXION : les GET sont ouverts à tous (visiteurs).
+### Pour créer, modifier ou supprimer, il faut un jeton.
+### 1. Envoie d'abord « Se connecter » ci-dessous.
+### 2. Les demandes suivantes utilisent {{token}} automatiquement.
+### =====================================================
+
+# @name login
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "eleve",
+  "password": "nichoir-eleve"
+}
+
+###
+@token = {{login.response.body.token}}
+
+### Qui suis-je ?
+GET http://localhost:8000/auth/moi
+Authorization: Bearer {{token}}
+
 ### Santé de l'API
 GET http://localhost:8000/health
 
@@ -15,6 +38,7 @@ GET http://localhost:8000/photos/1/image
 
 ### Ajouter une photo par URL (JSON)
 POST http://localhost:8000/photos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -25,6 +49,7 @@ Content-Type: application/json
 
 ### Ajouter une photo en fichier (ce que fera le Raspberry)
 POST http://localhost:8000/photos
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=NICHOIR
 
 --NICHOIR
@@ -40,6 +65,7 @@ Content-Type: image/jpeg
 
 ### Ajouter un nichoir
 POST http://localhost:8000/nichoirs
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -47,14 +73,17 @@ Content-Type: application/json
   "location": "Potager"
 }
 
-### MISSION 1 : supprimer la photo n°1
+### Supprimer la photo n°1
 DELETE http://localhost:8000/photos/1
+Authorization: Bearer {{token}}
 
-### MISSION 2 : supprimer le nichoir n°3 (et ses photos)
+### Supprimer le nichoir n°3 (et ses photos)
 DELETE http://localhost:8000/nichoirs/3
+Authorization: Bearer {{token}}
 
-### MISSION 3 : modifier le nichoir n°2
+### Modifier le nichoir n°2
 PUT http://localhost:8000/nichoirs/2
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {

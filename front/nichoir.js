@@ -96,7 +96,7 @@ function afficherDernierePhoto(photo, nouvelle) {
       ${tampon}
       <p class="legende">${photo.species ?? "Espèce inconnue"}</p>
       <p class="statut">${formaterDate(photo.taken_at)}</p>
-      <button class="bouton petit danger" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
+      <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
     </div>
   `;
 }
@@ -124,7 +124,7 @@ function afficherCarnet(photos, premierChargement) {
         ${tampon}
         <h3>${photo.species ?? "Espèce inconnue"}</h3>
         <p>${formaterDate(photo.taken_at)}</p>
-        <button class="bouton petit danger" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
+        <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
       </article>
     `;
   }
@@ -163,10 +163,14 @@ async function ajouterPhoto(evenement) {
   // b. On appelle l'API
   const reponse = await fetch(`${API_URL}/photos`, {
     method: "POST",
+    headers: enTeteConnexion(),   // le jeton de connexion (pas de Content-Type : FormData s'en charge)
     body: donnees,
   });
 
   // c. On regarde la réponse
+  if (!verifierConnexion(reponse)) {
+    return;
+  }
   if (reponse.ok) {
     evenement.target.reset();   // vide le formulaire
     rafraichir();               // la nouvelle photo apparaît
@@ -187,7 +191,13 @@ async function supprimerPhoto(idPhoto) {
     return;   // l'utilisateur a cliqué sur "Annuler"
   }
 
-  const reponse = await fetch(`${API_URL}/photos/${idPhoto}`, { method: "DELETE" });
+  const reponse = await fetch(`${API_URL}/photos/${idPhoto}`, {
+    method: "DELETE",
+    headers: enTeteConnexion(),
+  });
+  if (!verifierConnexion(reponse)) {
+    return;
+  }
 
   if (reponse.ok) {
     rafraichir();
@@ -205,7 +215,13 @@ async function supprimerNichoir() {
     return;
   }
 
-  const reponse = await fetch(`${API_URL}/nichoirs/${idNichoir}`, { method: "DELETE" });
+  const reponse = await fetch(`${API_URL}/nichoirs/${idNichoir}`, {
+    method: "DELETE",
+    headers: enTeteConnexion(),
+  });
+  if (!verifierConnexion(reponse)) {
+    return;
+  }
 
   if (reponse.ok) {
     window.location.href = "index.html";   // le nichoir n'existe plus : retour à l'accueil
@@ -231,9 +247,12 @@ async function modifierNichoir() {
 
   const reponse = await fetch(`${API_URL}/nichoirs/${idNichoir}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...enTeteConnexion() },
     body: JSON.stringify({ name: nouveauNom, location: nouveauLieu }),
   });
+  if (!verifierConnexion(reponse)) {
+    return;
+  }
 
   if (reponse.ok) {
     rafraichir();
@@ -275,6 +294,7 @@ function afficherFlux() {
 
 
 // 7. C'est parti : une première fois, puis toutes les 5 secondes
+afficherSession();
 rafraichir();
 setInterval(rafraichir, DELAI_RAFRAICHISSEMENT);
 afficherFlux();   // une seule fois : le flux vidéo, lui, ne s'arrête jamais

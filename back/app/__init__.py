@@ -6,14 +6,18 @@ from app.db import init_db
 # ---- Nichoirs ----
 from app.features.nichoirs.get_nichoirs.endpoint import bp as get_nichoirs_bp
 from app.features.nichoirs.create_nichoir.endpoint import bp as create_nichoir_bp
-from app.features.nichoirs.update_nichoir.endpoint import bp as update_nichoir_bp   # MISSION 3
-from app.features.nichoirs.delete_nichoir.endpoint import bp as delete_nichoir_bp   # MISSION 2
+from app.features.nichoirs.update_nichoir.endpoint import bp as update_nichoir_bp
+from app.features.nichoirs.delete_nichoir.endpoint import bp as delete_nichoir_bp
+
+# ---- Connexion ----
+from app.features.auth.login.endpoint import bp as login_bp
+from app.features.auth.moi.endpoint import bp as moi_bp
 
 # ---- Photos ----
 from app.features.photos.get_photos.endpoint import bp as get_photos_bp
 from app.features.photos.create_photo.endpoint import bp as create_photo_bp
 from app.features.photos.get_photo_image.endpoint import bp as get_photo_image_bp
-from app.features.photos.delete_photo.endpoint import bp as delete_photo_bp         # MISSION 1
+from app.features.photos.delete_photo.endpoint import bp as delete_photo_bp
 
 
 def create_app():
@@ -33,6 +37,8 @@ def create_app():
     app.register_blueprint(create_photo_bp)
     app.register_blueprint(get_photo_image_bp)
     app.register_blueprint(delete_photo_bp)
+    app.register_blueprint(login_bp)
+    app.register_blueprint(moi_bp)
 
     @app.get("/health")
     def health():

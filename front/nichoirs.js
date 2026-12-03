@@ -75,11 +75,14 @@ async function ajouterNichoir(evenement) {
   // b. On appelle l'API
   const reponse = await fetch(`${API_URL}/nichoirs`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },   // "j'envoie du JSON"
+    headers: { "Content-Type": "application/json", ...enTeteConnexion() },   // JSON + le jeton de connexion
     body: JSON.stringify(nichoir),                       // objet JS -> texte JSON
   });
 
   // c. On regarde la réponse
+  if (!verifierConnexion(reponse)) {
+    return;
+  }
   if (reponse.ok) {
     evenement.target.reset();   // vide le formulaire
     chargerPage();              // recharge la liste
@@ -93,4 +96,5 @@ document.getElementById("form-nichoir").addEventListener("submit", ajouterNichoi
 
 
 // 4. C'est parti
+afficherSession();
 chargerPage();

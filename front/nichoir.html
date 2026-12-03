@@ -24,6 +24,7 @@
       </a>
       <nav>
         <a href="index.html" class="actif">Nichoirs</a>
+        <span class="session" id="session"></span>
       </nav>
     </header>
 
@@ -33,7 +34,7 @@
       <p class="sur-titre" id="numero">Nichoir</p>
       <h1 id="nom">Chargement…</h1>
       <p id="lieu"></p>
-      <div class="actions">
+      <div class="actions reserve-connecte">
         <button class="bouton" onclick="modifierNichoir()">Modifier le nichoir</button>         <!-- MISSION 3 -->
         <button class="bouton danger" onclick="supprimerNichoir()">Supprimer le nichoir</button> <!-- MISSION 2 -->
       </div>
@@ -67,8 +68,9 @@
     <main class="fiches" id="carnet"></main>
 
     <!-- EXEMPLE COMPLET : le formulaire pour envoyer une photo (voir nichoir.js) -->
-    <h2 class="section-titre">Ajouter une photo</h2>
-    <form class="formulaire cadre" id="form-photo">
+    <p class="statut info-visiteur">Tu regardes en visiteur. Pour ajouter, modifier ou supprimer, <a href="login.html">connecte-toi</a>.</p>
+    <h2 class="section-titre reserve-connecte">Ajouter une photo</h2>
+    <form class="formulaire cadre reserve-connecte" id="form-photo">
       <label>Photo (JPEG ou PNG)
         <input type="file" name="photo" accept="image/jpeg,image/png" required>
       </label>

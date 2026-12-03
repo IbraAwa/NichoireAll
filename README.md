@@ -19,6 +19,35 @@ NichoireAll/
 
 Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe quel ordinateur, même sans internet.
 
+## 🔐 La connexion : qui a le droit de faire quoi ?
+
+| Rôle | Comment | Ce qu'il peut faire |
+|---|---|---|
+| **Visiteur** | pas connecté | **Regarder** : la liste des nichoirs et les photos de chaque nichoir (toutes les routes `GET`) |
+| **Élève** | compte `eleve` | Tout : créer, modifier, supprimer des nichoirs et des photos |
+| **Professeur** | compte `prof` | Tout (mêmes droits que l'élève pour l'instant) |
+
+**Les comptes de démo** (créés au premier lancement de l'API) :
+
+| Nom d'utilisateur | Mot de passe | Rôle |
+|---|---|---|
+| `prof` | `nichoir-prof` | professeur |
+| `eleve` | `nichoir-eleve` | élève |
+
+> En ligne (Render, Docker), changez-les avec les variables d'environnement `MDP_PROF` et `MDP_ELEVE`, et mettez une longue phrase secrète dans `SECRET_KEY`.
+
+**Comment ça marche :**
+
+1. La page `login.html` envoie `POST /auth/login` avec le nom et le mot de passe.
+2. L'API vérifie le mot de passe (gardé sous forme d'« empreinte », jamais en clair) et renvoie un **jeton** valable 8 heures.
+3. Le front garde ce jeton dans le navigateur et l'ajoute à chaque demande qui crée, modifie ou supprime : `Authorization: Bearer <jeton>`.
+4. Côté API, `@connexion_requise` (dans `back/app/securite.py`) vérifie le jeton : sans jeton → **401**.
+5. Côté site, les visiteurs ne voient pas les boutons et formulaires (classe CSS `reserve-connecte`).
+
+Pour donner plus tard des droits différents au professeur et à l'élève : modifier `ROLES_ECRITURE` dans `back/app/securite.py` (et `peutModifier()` dans `front/commun.js`).
+
+Le Raspberry se connecte lui aussi avant d'envoyer ses photos : `UTILISATEUR` et `MOT_DE_PASSE` dans `raspberry/config.py`.
+
 ## Back, front : qui fait quoi ?
 
 ```
@@ -77,16 +106,20 @@ python run.py
 
 ## Les routes de l'API
 
-| Méthode | Route | Rôle | État |
+| Méthode | Route | Rôle | Qui ? |
 |---|---|---|---|
-| `GET` | `/nichoirs` | Liste des nichoirs | ✅ fait |
-| `POST` | `/nichoirs` | Ajouter un nichoir | ✅ fait (exemple) |
-| `PUT` | `/nichoirs/<id>` | Modifier un nichoir | 🛠 **Mission 3** |
-| `DELETE` | `/nichoirs/<id>` | Supprimer un nichoir et ses photos | 🛠 **Mission 2** |
-| `GET` | `/photos` · `/photos?nichoir_id=2` | Liste des photos | ✅ fait |
-| `POST` | `/photos` | Ajouter une photo | ✅ fait (exemple) |
-| `GET` | `/photos/<id>/image` | Afficher une image | ✅ fait |
-| `DELETE` | `/photos/<id>` | Supprimer une photo | 🛠 **Mission 1** |
+| `POST` | `/auth/login` | Se connecter : renvoie un jeton | tout le monde |
+| `GET` | `/auth/moi` | Qui suis-je ? | tout le monde |
+| `GET` | `/nichoirs` | Liste des nichoirs | tout le monde (visiteur compris) |
+| `POST` | `/nichoirs` | Ajouter un nichoir | 🔐 connecté |
+| `PUT` | `/nichoirs/<id>` | Modifier un nichoir | 🔐 connecté |
+| `DELETE` | `/nichoirs/<id>` | Supprimer un nichoir et ses photos | 🔐 connecté |
+| `GET` | `/photos` · `/photos?nichoir_id=2` | Liste des photos | tout le monde (visiteur compris) |
+| `POST` | `/photos` | Ajouter une photo | 🔐 connecté |
+| `GET` | `/photos/<id>/image` | Afficher une image | tout le monde (visiteur compris) |
+| `DELETE` | `/photos/<id>` | Supprimer une photo | 🔐 connecté |
+
+🔐 = en-tête `Authorization: Bearer <jeton>` obligatoire, sinon **401**.
 
 Toutes ces requêtes sont prêtes dans `back/requests.http` (extension VS Code **REST Client**).
 
@@ -105,15 +138,7 @@ Pourquoi ? Parce que tout ce qui concerne « supprimer une photo » est **au mê
 
 ## Les missions
 
-Les dossiers des missions sont **déjà créés** : les fichiers sont là, avec des `TODO` à compléter, et un `README.md` qui t'explique tout. Tant qu'une mission n'est pas finie, l'API répond **501 « Pas encore codé »**.
-
-| Mission | Ce que tu construis | Où commencer | Temps |
-|---|---|---|---|
-| **1** | Supprimer une photo | `back/app/features/photos/delete_photo/README.md` | ~45 min |
-| **2** | Supprimer un nichoir | `back/app/features/nichoirs/delete_nichoir/README.md` | ~30 min |
-| **3** | Modifier un nichoir | `back/app/features/nichoirs/update_nichoir/README.md` | ~1 h |
-
-Fais-les **dans l'ordre** : chaque mission s'appuie sur la précédente. Pour chacune : le back d'abord (tu le testes), puis le front.
+Cette version (branche `version-complete`) a **toutes les missions déjà codées** : supprimer une photo, supprimer un nichoir, modifier un nichoir, et les missions du Raspberry. Les `README.md` des missions restent là pour expliquer le code.
 
 ## Les exemples complets à copier
 
@@ -175,6 +200,7 @@ Sur render.com : **New → Web Service** → le repo `NichoireAll`, puis :
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `gunicorn --workers 1 --threads 4 "app:create_app()"` |
 | Instance Type | Free |
+| Environment | `SECRET_KEY` = une longue phrase secrète · `MDP_PROF` et `MDP_ELEVE` = les mots de passe des comptes |
 
 ⚠️ Version gratuite : le serveur s'endort après 15 minutes sans visite (1 minute pour se réveiller), et la base SQLite est effacée à chaque redémarrage. Parfait pour une démo ; pour garder les photos, il faut une base PostgreSQL ou un disque payant.
 

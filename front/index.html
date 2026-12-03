@@ -24,6 +24,7 @@
       </a>
       <nav>
         <a href="index.html" class="actif">Nichoirs</a>
+        <span class="session" id="session"></span>
       </nav>
     </header>
 
@@ -51,8 +52,9 @@
     <main class="fiches" id="liste-nichoirs"></main>
 
     <!-- EXEMPLE COMPLET : le formulaire pour ajouter un nichoir (voir nichoirs.js) -->
-    <h2 class="section-titre">Recenser un nouveau nichoir</h2>
-    <form class="formulaire cadre" id="form-nichoir">
+    <p class="statut info-visiteur">Tu regardes en visiteur. Pour recenser un nichoir, <a href="login.html">connecte-toi</a>.</p>
+    <h2 class="section-titre reserve-connecte">Recenser un nouveau nichoir</h2>
+    <form class="formulaire cadre reserve-connecte" id="form-nichoir">
       <label>Nom du nichoir
         <input type="text" id="nom" placeholder="Nichoir 4" required>
       </label>

@@ -9,6 +9,7 @@ from pathlib import Path
 import requests
 
 from config import API_URL, NICHOIR_ID
+from connexion import se_connecter
 
 PHOTO = Path("test.jpg")
 
@@ -23,6 +24,7 @@ adresse = f"{API_URL}/photos"
 print(f"Envoi de test.jpg vers {adresse} …")
 
 try:
+    entete = se_connecter()              # ÉTAPE 0 — se connecter : l'API refuse les visiteurs
     with open(PHOTO, "rb") as fichier:   # "rb" = lire les octets de l'image (read binary)
 
         # ÉTAPE 2 — Le numéro du nichoir, dans un dictionnaire
@@ -32,8 +34,11 @@ try:
         fichiers = {"photo": ("test.jpg", fichier, "image/jpeg")}
 
         # ÉTAPE 4 — L'envoi : un POST, comme le formulaire du site jeudi
-        reponse = requests.post(adresse, data=donnees, files=fichiers, timeout=90)
+        reponse = requests.post(adresse, data=donnees, files=fichiers, headers=entete, timeout=90)
 
+except RuntimeError as erreur:
+    print(erreur)
+    raise SystemExit(1)
 except requests.RequestException as erreur:
     print("API injoignable : vérifiez API_URL dans config.py et que l'API tourne.")
     print("Détail :", erreur)

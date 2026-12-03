@@ -16,3 +16,12 @@ CREATE TABLE photos (
     taken_at     TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (image_url IS NOT NULL OR image_data IS NOT NULL)
 );
+
+-- Les comptes qui peuvent se connecter.
+-- Le visiteur n'a pas de compte : il n'est simplement pas connecté.
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,   -- jamais le mot de passe en clair : seulement son « empreinte »
+    role          TEXT NOT NULL CHECK (role IN ('professeur', 'eleve'))
+);

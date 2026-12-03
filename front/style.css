@@ -231,3 +231,22 @@ a.fiche:hover { transform: rotate(0) scale(1.03); }
   overflow: hidden;
 }
 .flux .video img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+
+/* ---------- La connexion ---------- */
+.session { display: inline-flex; align-items: center; gap: 12px; margin-left: 22px; font-size: 14px; }
+.badge-role { background: var(--olive); color: var(--papier); font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.badge-role.visiteur { background: var(--bordure); color: var(--encre); }
+.lien-bouton { background: none; border: none; color: var(--rouille); font-weight: 700; cursor: pointer; font-family: inherit; font-size: 14px; padding: 0; }
+.entete nav { display: flex; align-items: center; flex-wrap: wrap; }
+
+/* Visiteur : on cache tout ce qui sert à créer, modifier ou supprimer */
+body.visiteur .reserve-connecte { display: none !important; }
+.info-visiteur { display: none; }
+body.visiteur .info-visiteur { display: block; }
+
+.connexion { max-width: 420px; margin: 48px auto; display: flex; flex-direction: column; gap: 16px; padding: 28px; }
+.connexion h1 { margin: 0; font-size: 32px; }
+.connexion .formulaire { flex-direction: column; align-items: stretch; padding: 0; }
+.connexion .formulaire input { width: 100%; box-sizing: border-box; }
+.message-erreur { color: var(--rouille); font-weight: 700; min-height: 1.4em; margin: 0; }

@@ -1,11 +1,14 @@
 from flask import Blueprint, jsonify, request
 
+from app.securite import connexion_requise
+
 from . import handler
 
 bp = Blueprint("create_photo", __name__)
 
 
 @bp.post("/photos")
+@connexion_requise   # visiteur : 401. Professeur ou élève : OK
 def create_photo():
     """
     Deux façons d'ajouter une photo :
