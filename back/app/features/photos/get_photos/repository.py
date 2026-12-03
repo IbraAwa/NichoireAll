@@ -12,7 +12,7 @@ def find_all(nichoir_id=None):
     if nichoir_id is not None:
         sql += " WHERE p.nichoir_id = ?"
         params = (nichoir_id,)
-    sql += " ORDER BY p.taken_at DESC"
+    sql += " ORDER BY p.taken_at DESC, p.id DESC"
 
     with get_connection() as conn:
         return conn.execute(sql, params).fetchall()

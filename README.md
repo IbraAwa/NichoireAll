@@ -3,11 +3,13 @@
 Tout le projet est dans ce dossier. Ouvre **ce dossier** dans VS Code (Fichier → Ouvrir le dossier…), et tu as tout sous la main.
 
 ```
-nichoir-workspace/
-├── README.md        ← tu es ici
-├── PROMPT_IA.md     ← comment demander de l'aide à une IA
-├── back/            ← l'API en Python : elle garde les données
-└── front/           ← le site : les pages que l'on voit dans le navigateur
+NichoireAll/
+├── README.md           ← tu es ici
+├── PROMPT_IA.md        ← comment demander de l'aide à une IA
+├── back/               ← l'API en Python : elle garde les données
+├── front/              ← le site : les pages que l'on voit dans le navigateur
+├── raspberry/          ← les scripts du nichoir (caméra + détecteur) : voir raspberry/README.md
+└── docker-compose.yml  ← lancer l'API pour toute la classe sur le PC du prof
 ```
 
 ## Back, front : qui fait quoi ?
@@ -144,6 +146,30 @@ Si une image ne charge pas (pas d'internet), un oiseau dessiné la remplace : c'
 | `python` ouvre le Microsoft Store | La case « Add python.exe to PATH » n'était pas cochée : relance l'installeur |
 | Rien ne change sur le site après une modification du JS | Recharge la page : Ctrl + F5 |
 | Rien ne change dans l'API après une modification du Python | Regarde le terminal : il redémarre seul, sauf s'il y a une erreur (elle est écrite en rouge) |
+
+## L'API pour toute la classe (PC du prof, avec Docker)
+
+```bash
+docker compose up --build
+```
+
+L'API écoute sur le port 8000 de ce PC. Son adresse pour les Raspberry et les sites : `http://<IP du PC>:8000` (IP donnée par `ipconfig`, ligne « Adresse IPv4 » de la carte Wi-Fi).
+Windows demande d'autoriser Docker dans le pare-feu : acceptez pour les **réseaux privés**. La base est gardée dans un volume Docker : elle survit aux redémarrages.
+
+Pour qu'un site affiche les photos de toute la classe, mettez cette adresse dans `API_URL` (fichier `front/commun.js`).
+
+## L'API en ligne (Render)
+
+Sur render.com : **New → Web Service** → le repo `NichoireAll`, puis :
+
+| Réglage | Valeur |
+|---|---|
+| Root Directory | `back` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `gunicorn --workers 1 --threads 4 "app:create_app()"` |
+| Instance Type | Free |
+
+⚠️ Version gratuite : le serveur s'endort après 15 minutes sans visite (1 minute pour se réveiller), et la base SQLite est effacée à chaque redémarrage. Parfait pour une démo ; pour garder les photos, il faut une base PostgreSQL ou un disque payant.
 
 ## Envoyer une photo depuis le Raspberry du nichoir
 

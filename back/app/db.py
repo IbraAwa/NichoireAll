@@ -1,9 +1,11 @@
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "nichoir.db"   # la base = un simple fichier
+# La base = un simple fichier. Docker peut le ranger ailleurs avec la variable NICHOIR_DB.
+DB_PATH = Path(os.environ.get("NICHOIR_DB", ROOT / "nichoir.db"))
 SQL_DIR = ROOT / "db"
 
 
@@ -26,6 +28,7 @@ def init_db(reset=False):
         DB_PATH.unlink()
     if DB_PATH.exists():
         return
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
         conn.executescript((SQL_DIR / "schema.sql").read_text(encoding="utf-8"))
         conn.executescript((SQL_DIR / "seed.sql").read_text(encoding="utf-8"))

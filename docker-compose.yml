@@ -1,0 +1,15 @@
+# L'API pour toute la classe, sur le PC du prof : docker compose up --build
+# Les Raspberry envoient leurs photos à http://<IP du PC>:8000
+services:
+  api:
+    build: ./back
+    ports:
+      - "8000:8000"
+    environment:
+      NICHOIR_DB: /data/nichoir.db   # la base est rangée dans un volume : elle survit aux redémarrages
+    volumes:
+      - nichoir_data:/data
+    restart: unless-stopped
+
+volumes:
+  nichoir_data:
