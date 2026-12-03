@@ -13,9 +13,12 @@ detecteur = MotionSensor(PIR_GPIO)
 print("Le détecteur se réveille : attendez 1 minute sans bouger devant lui.")
 print("Ensuite, passez la main devant. Ctrl + C pour arrêter.")
 
-while True:
-    detecteur.wait_for_motion()
-    print(time.strftime("%H:%M:%S"), "Mouvement détecté !")
+try:
+    while True:
+        detecteur.wait_for_motion()
+        print(time.strftime("%H:%M:%S"), "Mouvement détecté !")
 
-    detecteur.wait_for_no_motion()
-    print(time.strftime("%H:%M:%S"), "Plus rien.")
+        detecteur.wait_for_no_motion()
+        print(time.strftime("%H:%M:%S"), "Plus rien.")
+except KeyboardInterrupt:
+    print("\nTest du détecteur arrêté.")

@@ -19,26 +19,35 @@ cd NichoireAll/raspberry
 | `NICHOIR_ID` | Le numéro de **votre** nichoir |
 | `PIR_GPIO` | `17` si le fil OUT du détecteur est sur la broche physique n° 11 |
 
-## 3. Les scripts, dans l'ordre
+## 3. Les scripts et leurs guides
 
-| Script | Ce qu'il fait | Ça marche si… |
+Chaque script a son **guide** : un fichier `.md` du même nom qui explique tout, de A à Z. Lis-le avant de coder (sur le PC, il est plus lisible sur la page GitHub du projet).
+
+| Ordre | Script | Guide | À faire | Ça marche si… |
+|---|---|---|---|---|
+| 0 | `config.py` | [config.md](config.md) | Remplir l'adresse de l'API et le numéro du nichoir | Les autres scripts trouvent l'API |
+| 1 | `1_tester_camera.py` | [1_tester_camera.md](1_tester_camera.md) | **Mission 1** : 4 TODO | `test.jpg` apparaît |
+| 2 | `2_tester_detecteur.py` | [2_tester_detecteur.md](2_tester_detecteur.md) | Rien : script complet, pour tester le branchement | « Mouvement détecté ! » |
+| 3 | `3_envoyer_une_photo.py` | [3_envoyer_une_photo.md](3_envoyer_une_photo.md) | **Mission 2** : 3 TODO | `Code reçu : 201` et la photo sur le site |
+| 4 | `4_nichoir.py` | [4_nichoir.md](4_nichoir.md) | **Mission 3** : 5 TODO | Les photos arrivent seules sur le site |
+
+Dans chaque mission : suis les `TODO` dans l'ordre, puis **efface la ligne `raise NotImplementedError(...)`** juste en dessous. Tant qu'il en reste une, le script s'arrête avec un message qui dit quel TODO il reste.
+
+Toujours lancer depuis ce dossier : `cd ~/NichoireAll/raspberry`, puis `python3 nom_du_script.py`. Arrêter : **Ctrl + C**.
+
+## Branchement du détecteur (HC-SR501), avec la plaque d'essai
+
+Les câbles mâle-femelle ne vont pas directement du détecteur au Raspberry (les deux n'ont que des broches mâles). Chaque liaison passe donc par **2 câbles** qui se rejoignent dans la même rangée de la plaque d'essai.
+
+| Détecteur | Plaque d'essai | Raspberry (broche physique) |
 |---|---|---|
-| `python3 1_tester_camera.py` | Prend une photo `test.jpg` | Le fichier `test.jpg` apparaît et montre l'image |
-| `python3 2_tester_detecteur.py` | Affiche « Mouvement détecté ! » quand on passe la main | Le message s'affiche |
-| `python3 3_envoyer_une_photo.py` | Envoie `test.jpg` à l'API | `Code reçu : 201` et la photo apparaît sur le site |
-| `python3 4_nichoir.py` | Le nichoir complet : mouvement → photo → envoi | Les photos arrivent toutes seules sur le site |
+| VCC | rangée 6 | 2 (5 V) |
+| OUT | rangée 11 | 11 (GPIO 17) |
+| GND | rangée 16 | 6 (GND) |
 
-Arrêter un script : **Ctrl + C**.
+Les noms VCC / OUT / GND sont écrits sous le dôme blanc : retirez-le doucement pour les lire. Branchez toujours **Raspberry éteint**.
 
-## Branchement du détecteur (HC-SR501)
-
-| Détecteur | Raspberry (broche physique) |
-|---|---|
-| VCC | 2 (5 V) |
-| OUT | 11 (GPIO 17) |
-| GND | 6 (GND) |
-
-Les noms VCC / OUT / GND sont écrits sous le dôme blanc : retirez-le doucement pour les lire.
+Avec des câbles **femelle-femelle**, pas besoin de plaque : un câble direct de VCC à la broche 2, OUT à 11, GND à 6.
 
 ## Lancer le nichoir tout seul au démarrage (bonus)
 
