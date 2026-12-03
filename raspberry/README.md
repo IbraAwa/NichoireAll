@@ -29,9 +29,9 @@ Chaque script a son **guide** : un fichier `.md` du même nom qui explique tout,
 | 1 | `1_tester_camera.py` | [1_tester_camera.md](1_tester_camera.md) | **Mission 1** : 4 TODO | `test.jpg` apparaît |
 | 2 | `2_tester_detecteur.py` | [2_tester_detecteur.md](2_tester_detecteur.md) | Rien : script complet, pour tester le branchement | « Mouvement détecté ! » |
 | 3 | `3_envoyer_une_photo.py` | [3_envoyer_une_photo.md](3_envoyer_une_photo.md) | **Mission 2** : 3 TODO | `Code reçu : 201` et la photo sur le site |
-| 4 | `4_nichoir.py` | [4_nichoir.md](4_nichoir.md) | **Mission 3** : 5 TODO | Les photos arrivent seules sur le site |
+| 4 | `4_nichoir.py` | [4_nichoir.md](4_nichoir.md) | Rien : script complet qui réunit tout, à lire et lancer | Les photos arrivent seules sur le site |
 
-Dans chaque mission : suis les `TODO` dans l'ordre, puis **efface la ligne `raise NotImplementedError(...)`** juste en dessous. Tant qu'il en reste une, le script s'arrête avec un message qui dit quel TODO il reste.
+**2 missions** (scripts 1 et 3) et **2 scripts fournis** (2 et 4). Dans chaque mission : suis les `TODO` dans l'ordre, puis **efface la ligne `raise NotImplementedError(...)`** juste en dessous. Tant qu'il en reste une, le script s'arrête avec un message qui dit quel TODO il reste.
 
 Toujours lancer depuis ce dossier : `cd ~/NichoireAll/raspberry`, puis `python3 nom_du_script.py`. Arrêter : **Ctrl + C**.
 

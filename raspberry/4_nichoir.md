@@ -1,25 +1,24 @@
-# Mission 3 — Le nichoir complet
+# 4_nichoir.py — le nichoir complet
 
-⏱ **Environ 45 minutes.** Fichier à compléter : `4_nichoir.py` (5 TODO).
+⏱ **20 minutes** pour le lire et le lancer. Ce script est **fourni complet** : pas de TODO. Il réunit tout ce que tu as fait : la photo (mission 1), l'envoi à l'API (mission 2) et le détecteur (`2_tester_detecteur.py`).
 
-## Ce que tu vas construire
+## Ce que fait le script
 
-Le vrai programme du nichoir. Il tourne **en boucle**, sans personne devant :
+Il tourne **en boucle**, sans personne devant :
 
 1. il attend un mouvement du détecteur ;
 2. il prend une photo avec un nom unique (la date et l'heure) ;
 3. il l'envoie à l'API ;
 4. il fait une pause de 10 secondes, puis recommence.
 
-## Pourquoi ?
+C'est le détecteur qui décide **quand** prendre la photo, plus toi.
 
-Les missions 1 et 2 et le test du détecteur marchent chacun de leur côté. Ici, on les **assemble** : c'est le détecteur qui décide **quand** prendre la photo, plus toi.
+## Avant de lancer
 
-## Avant de commencer
-
-- Les missions 1 et 2 marchent.
+- Tes missions 1 et 2 marchent.
 - `python3 2_tester_detecteur.py` affiche « Mouvement détecté ! » quand tu passes la main.
 - L'API tourne et le site est ouvert sur ton nichoir.
+- Aucun autre script n'utilise la caméra ou le détecteur (sinon : Ctrl + C dans son terminal).
 
 ## Le chemin, du mouvement au site
 
@@ -40,40 +39,29 @@ Les missions 1 et 2 et le test du détecteur marchent chacun de leur côté. Ici
 
 ## Comment le fichier est rangé
 
-| Morceau | Rôle | Qui l'écrit ? |
+| Morceau | Rôle | D'où ça vient |
 |---|---|---|
-| `prendre_photo(camera)` | La mission 1, rangée dans une **fonction** : prend la photo et renvoie son chemin | Toi (TODO 4 : le nom unique) |
-| `envoyer_photo(chemin)` | La mission 2, rangée dans une fonction. Si l'API ne répond pas, elle affiche l'erreur **et le script continue** | Déjà fait |
-| `main()` | Allume la caméra **une fois**, crée le détecteur, puis la boucle | Toi (TODO 1, 2, 3 et 5) |
-| `if __name__ == "__main__":` | Lance `main()` et affiche « Nichoir arrêté. » à Ctrl + C | Déjà fait |
+| Les `import` | Les bibliothèques : `picamera2` (caméra), `gpiozero` (détecteur), `requests` (envoi), `datetime` (date et heure) | — |
+| `DOSSIER_PHOTOS` | Le dossier `photos/` : une copie de chaque photo reste sur le Raspberry | — |
+| `prendre_photo(camera)` | Prend une photo, lui donne un nom daté, renvoie son chemin | Ta mission 1 |
+| `envoyer_photo(chemin)` | Envoie la photo à l'API. Si l'API ne répond pas, affiche l'erreur **et continue** | Ta mission 2 |
+| `main()` | Allume la caméra **une fois**, crée le détecteur, puis la boucle | Le test du détecteur |
+| `if __name__ == "__main__":` | Lance `main()` ; à Ctrl + C, affiche « Nichoir arrêté. » | — |
 
-## Les mots à connaître
+## Les lignes importantes
 
-| Mot | Ce que ça veut dire |
+| Ligne | Ce qu'elle fait |
 |---|---|
-| **fonction** | Un bloc de code avec un nom (`def prendre_photo(camera):`), qu'on appelle quand on veut |
-| **return** | Ce que la fonction renvoie à celui qui l'appelle |
-| **while True** | Une boucle « pour toujours » : seul Ctrl + C l'arrête |
-| **datetime.now()** | La date et l'heure de maintenant |
-| **strftime(...)** | Transforme une date en texte, avec le format choisi : `%Y` année, `%m` mois, `%d` jour, `%H` heure, `%M` minute, `%S` seconde |
-
-## Les étapes
-
-Suis les TODO **dans l'ordre**. Après chaque TODO, **efface la ligne `raise NotImplementedError(...)`** juste en dessous, puis relance.
-
-| TODO | Où | Ce que tu écris | Indice |
-|---|---|---|---|
-| 1 | `main` | La variable `detecteur` | La même ligne que dans `2_tester_detecteur.py` |
-| 2 | la boucle | Attendre un mouvement | Une méthode de `detecteur` |
-| 3 | la boucle | Prendre la photo, puis l'envoyer | `chemin = prendre_photo(camera)` puis `envoyer_photo(chemin)` |
-| 4 | `prendre_photo` (plus haut dans le fichier) | La variable `nom` | `datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".jpg"` |
-| 5 | la boucle | La pause | `time.sleep(...)` avec `PAUSE_APRES_PHOTO` |
-
-Les numéros suivent **l'ordre où Python passe** dans le code : il démarre dans `main()`, et n'entre dans `prendre_photo` qu'au TODO 3. Le TODO 4 est donc plus haut dans le fichier.
-
-> ⚠️ Les décalages comptent : dans `main()`, 4 espaces ; dans la boucle `while`, **8 espaces**.
-
-> 💡 Bloqué ? Donne à l'IA tes fichiers `1_tester_camera.py`, `3_envoyer_une_photo.py` et `2_tester_detecteur.py`, puis demande : *« Comment combiner ces scripts pour que, quand le MotionSensor de gpiozero détecte un mouvement, on prenne une photo avec un nom daté, on l'envoie à l'API, puis on attende 10 secondes ? »*
+| `nom = datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".jpg"` | Fabrique un nom unique : `2026-12-04_14-03-12.jpg` (`%Y` année, `%m` mois, `%d` jour, `%H` heure, `%M` minute, `%S` seconde). Ainsi, aucune photo n'écrase la précédente |
+| `chemin = DOSSIER_PHOTOS / nom` | Le chemin complet : `photos/2026-12-04_14-03-12.jpg` |
+| `return chemin` | La fonction renvoie le chemin à celui qui l'a appelée, pour qu'il puisse envoyer la photo |
+| `try:` … `except requests.RequestException` | Si l'API ne répond pas, on affiche « ✗ API injoignable » au lieu de planter |
+| `if reponse.status_code == 201:` | 201 = la photo est créée dans la base : on affiche son numéro |
+| `camera.start()` dans `main()` | La caméra est allumée une seule fois, au début : la photo est prise tout de suite à chaque mouvement |
+| `detecteur = MotionSensor(PIR_GPIO)` | Le détecteur, sur la broche GPIO 17 (broche physique 11) |
+| `while True:` | « Pour toujours » : seul Ctrl + C (ou débrancher) l'arrête |
+| `detecteur.wait_for_motion()` | Le script s'arrête ici et attend un mouvement |
+| `time.sleep(PAUSE_APRES_PHOTO)` | 10 secondes de pause : pas 50 photos du même oiseau |
 
 ## Lancer et tester
 
@@ -103,26 +91,19 @@ python3 4_nichoir.py
 | La 1re minute | Le détecteur se calibre : 1 ou 2 photos peuvent partir toutes seules |
 | Ça bouge encore juste après une photo | Rien pendant 10 s (la pause), puis une nouvelle photo |
 | L'API ne répond pas | « ✗ API injoignable » ; la photo reste dans `photos/` ; le script **continue** |
-| L'API refuse la photo | « ✗ L'API a refusé la photo : 400 … » avec la raison |
+| L'API refuse la photo | « ✗ L'API a refusé la photo : 400 … » avec la raison (souvent un mauvais `NICHOIR_ID`) |
 | Ctrl + C | « Nichoir arrêté. » |
-
-## C'est réussi quand…
-
-- [ ] Plus aucune ligne `raise NotImplementedError` dans le fichier.
-- [ ] Passer la main devant le détecteur fait apparaître une photo sur le site, **sans rien taper**.
-- [ ] Les photos sont aussi dans le dossier `raspberry/photos/`, avec la date et l'heure dans leur nom.
 
 ## Ça bloque ?
 
 | Ce que tu vois | Ce que ça veut dire |
 |---|---|
-| `NotImplementedError: Mission 3, TODO 3…` | Les TODO 1 et 2 sont finis. Passe au 3 ! |
-| `NameError: name 'nom' is not defined` | Le TODO 4 n'est pas fait, ou la variable s'appelle autrement |
-| Aucune photo quand on passe la main | Teste d'abord `2_tester_detecteur.py` ; vérifie le TODO 2 |
-| Des photos en rafale | Le TODO 5 (la pause) manque, ou il n'est pas **dans** la boucle |
-| `Device or resource busy` / `GPIO busy` | Un autre script tourne déjà : Ctrl + C dans son terminal |
+| Aucune photo quand on passe la main | Teste d'abord `2_tester_detecteur.py` : le branchement ou les réglages du détecteur |
+| `Device or resource busy` / `GPIO busy` | Un autre script tourne déjà : Ctrl + C dans son terminal (ou `pkill -f 4_nichoir.py` s'il a été lancé au démarrage) |
+| `ModuleNotFoundError: No module named 'config'` | Tu n'es pas dans le dossier `raspberry` : `cd ~/NichoireAll/raspberry` |
 
 ## Pour aller plus loin
 
 - Le nichoir démarre tout seul quand on branche le Raspberry : voir la crontab dans `README.md`.
 - N'envoie des photos qu'entre 7 h et 20 h (indice : `datetime.now().hour`).
+- Change `PAUSE_APRES_PHOTO` dans `config.py` et observe la différence.
