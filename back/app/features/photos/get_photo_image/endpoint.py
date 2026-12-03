@@ -13,5 +13,11 @@ def get_photo_image(photo_id):
     if result is None:
         return jsonify(error="Photo introuvable"), 404
     if result["kind"] == "url":
+        # On ne redirige que vers une adresse web (http/https), jamais vers javascript: ou data:
+        if not result["url"].startswith(("http://", "https://")):
+            return jsonify(error="Adresse d'image invalide"), 404
         return redirect(result["url"])
-    return Response(result["data"], mimetype=result["content_type"])
+
+    reponse = Response(result["data"], mimetype=result["content_type"])
+    reponse.headers["Content-Disposition"] = "inline"   # s'affiche, ne s'exécute jamais
+    return reponse

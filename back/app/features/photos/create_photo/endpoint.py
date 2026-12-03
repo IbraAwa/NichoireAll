@@ -25,7 +25,9 @@ def create_photo():
                 base_url=request.host_url,
             )
         else:
-            body = request.get_json(silent=True) or {}
+            body = request.get_json(silent=True)
+            if not isinstance(body, dict):
+                body = {}
             photo = handler.handle(
                 nichoir_id=body.get("nichoir_id"),
                 species=body.get("species"),

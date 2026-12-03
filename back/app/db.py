@@ -40,25 +40,24 @@ def init_db(reset=False):
 
 # Les comptes créés au premier lancement.
 # Les mots de passe peuvent être changés avec des variables d'environnement (Docker, Render).
+MDP_PAR_DEFAUT = {"nichoir-prof", "nichoir-eleve"}
 COMPTES_DE_DEMO = [
     ("prof", os.environ.get("MDP_PROF", "nichoir-prof"), "professeur"),
     ("eleve", os.environ.get("MDP_ELEVE", "nichoir-eleve"), "eleve"),
 ]
 
 
-TABLE_UTILISATEURS = """
-CREATE TABLE IF NOT EXISTS utilisateurs (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role          TEXT NOT NULL CHECK (role IN ('professeur', 'eleve'))
-)"""
-
-
 def ajouter_comptes_si_absents():
-    """Pour une base créée avant la connexion : crée la table des comptes et les comptes de démo."""
+    """
+    Pour une base créée avant la connexion : on relance schema.sql.
+    Les tables qui existent déjà sont gardées (CREATE TABLE IF NOT EXISTS),
+    les nouvelles (utilisateurs, sessions) sont créées.
+    """
+    schema = (SQL_DIR / "schema.sql").read_text(encoding="utf-8")
+    schema = schema.replace("CREATE TABLE nichoirs", "CREATE TABLE IF NOT EXISTS nichoirs")
+    schema = schema.replace("CREATE TABLE photos", "CREATE TABLE IF NOT EXISTS photos")
     with get_connection() as conn:
-        conn.execute(TABLE_UTILISATEURS)
+        conn.executescript(schema)
         if conn.execute("SELECT COUNT(*) FROM utilisateurs").fetchone()[0] == 0:
             creer_comptes_de_demo(conn)
 

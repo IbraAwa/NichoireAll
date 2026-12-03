@@ -94,9 +94,9 @@ function afficherDernierePhoto(photo, nouvelle) {
     <div class="cadre">
       ${htmlPhoto(photo)}
       ${tampon}
-      <p class="legende">${photo.species ?? "Espèce inconnue"}</p>
-      <p class="statut">${formaterDate(photo.taken_at)}</p>
-      <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
+      <p class="legende">${echapper(photo.species ?? "Espèce inconnue")}</p>
+      <p class="statut">${echapper(formaterDate(photo.taken_at))}</p>
+      <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${Number(photo.id)})">Supprimer</button>
     </div>
   `;
 }
@@ -122,9 +122,9 @@ function afficherCarnet(photos, premierChargement) {
       <article class="fiche cadre">
         ${htmlPhoto(photo)}
         ${tampon}
-        <h3>${photo.species ?? "Espèce inconnue"}</h3>
-        <p>${formaterDate(photo.taken_at)}</p>
-        <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${photo.id})">Supprimer</button>
+        <h3>${echapper(photo.species ?? "Espèce inconnue")}</h3>
+        <p>${echapper(formaterDate(photo.taken_at))}</p>
+        <button class="bouton petit danger reserve-connecte" onclick="supprimerPhoto(${Number(photo.id)})">Supprimer</button>
       </article>
     `;
   }
@@ -272,7 +272,7 @@ function afficherFlux() {
   const statut = document.getElementById("flux-statut");   // le petit texte en dessous
 
   // 1. L'adresse du flux de CE nichoir (commun.js)
-  const adresse = FLUX_VIDEO[idNichoir];
+  const adresse = adresseSure(FLUX_VIDEO[idNichoir]);   // seulement http:// ou https://
 
   // 2. Pas de caméra en direct pour ce nichoir : on garde le message de départ
   if (!adresse) {

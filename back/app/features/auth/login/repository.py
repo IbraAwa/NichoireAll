@@ -8,3 +8,13 @@ def find_utilisateur(username):
             "SELECT id, username, password_hash, role FROM utilisateurs WHERE username = ?",
             (username,),
         ).fetchone()
+
+
+def create_session(token_hash, utilisateur_id, expires_at, maintenant):
+    """Enregistre la nouvelle session, et fait le ménage dans les sessions expirées."""
+    with get_connection() as conn:
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (maintenant,))
+        conn.execute(
+            "INSERT INTO sessions (token_hash, utilisateur_id, expires_at) VALUES (?, ?, ?)",
+            (token_hash, utilisateur_id, expires_at),
+        )

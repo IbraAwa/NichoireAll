@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     password_hash TEXT NOT NULL,   -- jamais le mot de passe en clair : seulement son « empreinte »
     role          TEXT NOT NULL CHECK (role IN ('professeur', 'eleve'))
 );
+
+-- Les sessions ouvertes : une ligne par connexion.
+-- On garde l'EMPREINTE du jeton (SHA-256), jamais le jeton lui-même :
+-- même si quelqu'un vole le fichier nichoir.db, il ne peut pas se faire passer pour un élève.
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash     TEXT PRIMARY KEY,
+    utilisateur_id INTEGER NOT NULL REFERENCES utilisateurs(id) ON DELETE CASCADE,
+    expires_at     TEXT NOT NULL           -- date d'expiration, en UTC
+);

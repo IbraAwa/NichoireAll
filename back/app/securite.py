@@ -1,52 +1,84 @@
 """
-La sécurité de l'API, en un seul fichier.
+La sécurité de l'API, en un seul fichier (c'est la seule partie partagée par toutes les slices).
 
+QUI PEUT FAIRE QUOI ?
 - Le visiteur (pas connecté) peut seulement LIRE : les GET.
 - Le professeur et l'élève peuvent tout faire : créer, modifier, supprimer.
 
-Comment ça marche ?
-1. On se connecte avec POST /auth/login : l'API renvoie un « jeton » (token).
+COMMENT ÇA MARCHE ?
+1. POST /auth/login : l'API vérifie le mot de passe et crée une SESSION.
+   Elle renvoie un jeton (token) : un long texte au hasard, impossible à deviner.
 2. Pour chaque demande protégée, le front envoie ce jeton dans l'en-tête :
        Authorization: Bearer <le jeton>
-3. Le décorateur @connexion_requise vérifie le jeton avant d'exécuter la route.
+3. @connexion_requise retrouve la session dans la base. Pas de session, ou session expirée : 401.
+4. POST /auth/logout supprime la session : le jeton ne marche plus, même s'il a été copié.
 """
+import hashlib
 import os
+import secrets
+import time
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from flask import g, jsonify, request
-from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
-# La clé secrète signe les jetons : sans elle, impossible d'en fabriquer un faux.
-# En production (Render), on la met dans une variable d'environnement SECRET_KEY.
-SECRET_KEY = os.environ.get("SECRET_KEY", "cle-de-developpement-a-changer")
-DUREE_JETON = 8 * 60 * 60   # un jeton est valable 8 heures (une journée de cours)
+from app.db import get_connection
+
+# Combien de temps on reste connecté (en heures). Réglable avec la variable DUREE_SESSION_HEURES.
+DUREE_SESSION = timedelta(hours=float(os.environ.get("DUREE_SESSION_HEURES", "8")))
 
 # Les rôles qui ont le droit de créer, modifier et supprimer.
 # Pour l'instant professeur et élève ont les mêmes droits : il suffira d'enlever "eleve" d'ici.
 ROLES_ECRITURE = {"professeur", "eleve"}
 
-_signeur = URLSafeTimedSerializer(SECRET_KEY, salt="nichoir-connexion")
+
+# ---------------------------------------------------------------
+#  Les jetons
+# ---------------------------------------------------------------
+def nouveau_jeton():
+    """Un jeton de 43 caractères tirés au hasard (256 bits) : impossible à deviner."""
+    return secrets.token_urlsafe(32)
 
 
-def creer_jeton(utilisateur):
-    """Fabrique un jeton signé qui contient le nom et le rôle de l'utilisateur."""
-    return _signeur.dumps({"username": utilisateur["username"], "role": utilisateur["role"]})
+def empreinte(jeton):
+    """L'empreinte SHA-256 du jeton : c'est elle qu'on range dans la base, jamais le jeton."""
+    return hashlib.sha256(jeton.encode("utf-8")).hexdigest()
 
 
-def lire_jeton(jeton):
-    """Renvoie le contenu du jeton, ou None s'il est faux ou trop vieux."""
-    try:
-        return _signeur.loads(jeton, max_age=DUREE_JETON)
-    except (BadSignature, SignatureExpired):
-        return None
+def maintenant():
+    return datetime.now(timezone.utc)
 
 
-def utilisateur_connecte():
-    """Lit l'en-tête « Authorization: Bearer … » de la demande. None = visiteur."""
+def date_texte(date):
+    """2026-12-04T16:30:00+00:00 : un format que Python et JavaScript lisent tous les deux."""
+    return date.replace(microsecond=0).isoformat()
+
+
+def jeton_de_la_demande():
+    """Lit l'en-tête « Authorization: Bearer … ». None s'il n'y en a pas."""
     entete = request.headers.get("Authorization", "")
     if not entete.startswith("Bearer "):
         return None
-    return lire_jeton(entete.removeprefix("Bearer ").strip())
+    jeton = entete.removeprefix("Bearer ").strip()
+    return jeton if 0 < len(jeton) <= 200 else None
+
+
+def utilisateur_connecte():
+    """Retrouve l'utilisateur de la session. None = visiteur (ou session expirée)."""
+    jeton = jeton_de_la_demande()
+    if jeton is None:
+        return None
+    with get_connection() as conn:
+        row = conn.execute(
+            """
+            SELECT u.id, u.username, u.role, s.expires_at
+            FROM sessions s
+            JOIN utilisateurs u ON u.id = s.utilisateur_id
+            WHERE s.token_hash = ? AND s.expires_at > ?
+            """,
+            (empreinte(jeton), date_texte(maintenant())),
+        ).fetchone()
+    return dict(row) if row else None
 
 
 def connexion_requise(route):
@@ -67,3 +99,54 @@ def connexion_requise(route):
         return route(*args, **kwargs)
 
     return route_protegee
+
+
+# ---------------------------------------------------------------
+#  Anti-force brute : 5 essais ratés par adresse IP, puis 5 minutes d'attente
+# ---------------------------------------------------------------
+ESSAIS_MAX = 5
+ATTENTE_SECONDES = 5 * 60
+_essais_rates = {}   # adresse IP -> liste des heures des essais ratés
+
+
+def _essais_recents(ip):
+    limite = time.monotonic() - ATTENTE_SECONDES
+    essais = [t for t in _essais_rates.get(ip, []) if t > limite]
+    _essais_rates[ip] = essais
+    return essais
+
+
+def trop_d_essais(ip):
+    return len(_essais_recents(ip)) >= ESSAIS_MAX
+
+
+def noter_essai_rate(ip):
+    _essais_recents(ip).append(time.monotonic())
+
+
+def oublier_essais(ip):
+    _essais_rates.pop(ip, None)
+
+
+# ---------------------------------------------------------------
+#  Vérification des textes envoyés par le front
+# ---------------------------------------------------------------
+def texte(valeur, nom, max_longueur, obligatoire=False):
+    """
+    Nettoie un champ texte : doit être une chaîne, sans espaces autour, pas trop long.
+    Renvoie None si le champ est vide et facultatif. Lève ValueError sinon.
+    """
+    if valeur is None or valeur == "":
+        if obligatoire:
+            raise ValueError(f"Le champ « {nom} » est obligatoire.")
+        return None
+    if not isinstance(valeur, str):
+        raise ValueError(f"Le champ « {nom} » doit être du texte.")
+    valeur = valeur.strip()
+    if not valeur:
+        if obligatoire:
+            raise ValueError(f"Le champ « {nom} » est obligatoire.")
+        return None
+    if len(valeur) > max_longueur:
+        raise ValueError(f"Le champ « {nom} » est trop long ({max_longueur} caractères maximum).")
+    return valeur

@@ -1,14 +1,11 @@
 from flask import Blueprint, jsonify
 
-from app.securite import utilisateur_connecte
+from . import handler
 
 bp = Blueprint("moi", __name__)
 
 
 @bp.get("/auth/moi")
 def moi():
-    """Qui suis-je ? Le front s'en sert pour vérifier que son jeton est encore valable."""
-    utilisateur = utilisateur_connecte()
-    if utilisateur is None:
-        return jsonify(role="visiteur"), 200
-    return jsonify(utilisateur), 200
+    """Qui suis-je ? Le front s'en sert au chargement de chaque page pour vérifier sa session."""
+    return jsonify(handler.handle()), 200

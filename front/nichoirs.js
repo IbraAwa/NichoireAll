@@ -38,12 +38,12 @@ async function chargerPage() {
       }
 
       liste.innerHTML += `
-        <a class="fiche cadre" href="nichoir.html?id=${nichoir.id}">
+        <a class="fiche cadre" href="nichoir.html?id=${Number(nichoir.id)}">
           ${image}
-          <p class="numero">NICHOIR N° ${nichoir.id}</p>
-          <h3>${nichoir.name}</h3>
-          <p>Lieu : ${nichoir.location ?? "inconnu"}</p>
-          <p>${nichoir.photo_count} photo(s) · ${derniereVisite}</p>
+          <p class="numero">NICHOIR N° ${Number(nichoir.id)}</p>
+          <h3>${echapper(nichoir.name)}</h3>
+          <p>Lieu : ${echapper(nichoir.location ?? "inconnu")}</p>
+          <p>${Number(nichoir.photo_count)} photo(s) · ${derniereVisite}</p>
         </a>
       `;
     }

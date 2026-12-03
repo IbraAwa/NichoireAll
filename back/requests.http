@@ -17,8 +17,12 @@ Content-Type: application/json
 ###
 @token = {{login.response.body.token}}
 
-### Qui suis-je ?
+### Qui suis-je ? (et jusqu'à quand ma session est valable)
 GET http://localhost:8000/auth/moi
+Authorization: Bearer {{token}}
+
+### Se déconnecter : la session est supprimée, le jeton ne marche plus
+POST http://localhost:8000/auth/logout
 Authorization: Bearer {{token}}
 
 ### Santé de l'API

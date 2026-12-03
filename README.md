@@ -9,6 +9,7 @@ NichoireAll/
 ├── back/               ← l'API en Python : elle garde les données
 ├── front/              ← le site : les pages que l'on voit dans le navigateur (bonus direct : front/BONUS_DIRECT.md)
 ├── slides/             ← les slides en PDF, à télécharger
+├── SECURITE.md         ← l'audit de sécurité : les failles testées et corrigées
 ├── raspberry/          ← les scripts du nichoir (caméra + détecteur) : voir raspberry/README.md
 └── docker-compose.yml  ← lancer l'API pour toute la classe sur le PC du prof
 ```
@@ -34,15 +35,23 @@ Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe qu
 | `prof` | `nichoir-prof` | professeur |
 | `eleve` | `nichoir-eleve` | élève |
 
-> En ligne (Render, Docker), changez-les avec les variables d'environnement `MDP_PROF` et `MDP_ELEVE`, et mettez une longue phrase secrète dans `SECRET_KEY`.
+> En ligne (Render, Docker), changez-les avec les variables d'environnement `MDP_PROF` et `MDP_ELEVE` **avant le premier lancement** (les comptes sont créés une seule fois).
 
-**Comment ça marche :**
+**Comment ça marche (tout est en vertical slices dans `back/app/features/auth/`) :**
 
-1. La page `login.html` envoie `POST /auth/login` avec le nom et le mot de passe.
-2. L'API vérifie le mot de passe (gardé sous forme d'« empreinte », jamais en clair) et renvoie un **jeton** valable 8 heures.
-3. Le front garde ce jeton dans le navigateur et l'ajoute à chaque demande qui crée, modifie ou supprime : `Authorization: Bearer <jeton>`.
-4. Côté API, `@connexion_requise` (dans `back/app/securite.py`) vérifie le jeton : sans jeton → **401**.
-5. Côté site, les visiteurs ne voient pas les boutons et formulaires (classe CSS `reserve-connecte`).
+| Slice | Route | Ce qu'elle fait |
+|---|---|---|
+| `login` | `POST /auth/login` | Vérifie le mot de passe, crée une **session** dans la base, renvoie un jeton tiré au hasard |
+| `moi` | `GET /auth/moi` | Dit qui fait la demande, et jusqu'à quand la session est valable |
+| `logout` | `POST /auth/logout` | Supprime la session : le jeton ne marche plus, même s'il a été copié |
+
+1. Le site garde le jeton dans le navigateur et l'envoie avec chaque demande protégée : `Authorization: Bearer <jeton>`.
+2. `@connexion_requise` (dans `back/app/securite.py`) retrouve la session : absente ou expirée → **401**.
+3. Une session dure **8 heures** (réglable : `DUREE_SESSION_HEURES`). Au chargement de chaque page, le site redemande `/auth/moi` : une session fermée ou expirée repasse en visiteur.
+4. Côté site, les visiteurs ne voient pas les boutons et formulaires (classe CSS `reserve-connecte`).
+5. 5 mauvais mots de passe depuis la même adresse → **5 minutes d'attente** (429).
+
+La sécurité complète (failles testées et corrigées) est expliquée dans **[SECURITE.md](SECURITE.md)**.
 
 Pour donner plus tard des droits différents au professeur et à l'élève : modifier `ROLES_ECRITURE` dans `back/app/securite.py` (et `peutModifier()` dans `front/commun.js`).
 
@@ -110,6 +119,7 @@ python run.py
 |---|---|---|---|
 | `POST` | `/auth/login` | Se connecter : renvoie un jeton | tout le monde |
 | `GET` | `/auth/moi` | Qui suis-je ? | tout le monde |
+| `POST` | `/auth/logout` | Se déconnecter : supprime la session | tout le monde |
 | `GET` | `/nichoirs` | Liste des nichoirs | tout le monde (visiteur compris) |
 | `POST` | `/nichoirs` | Ajouter un nichoir | 🔐 connecté |
 | `PUT` | `/nichoirs/<id>` | Modifier un nichoir | 🔐 connecté |
@@ -200,7 +210,7 @@ Sur render.com : **New → Web Service** → le repo `NichoireAll`, puis :
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `gunicorn --workers 1 --threads 4 "app:create_app()"` |
 | Instance Type | Free |
-| Environment | `SECRET_KEY` = une longue phrase secrète · `MDP_PROF` et `MDP_ELEVE` = les mots de passe des comptes |
+| Environment | `MDP_PROF` et `MDP_ELEVE` = les mots de passe des comptes · `TRUST_PROXY` = `1` (Render est un relais : sans ça, l'anti-force brute bloquerait tout le monde d'un coup) |
 
 ⚠️ Version gratuite : le serveur s'endort après 15 minutes sans visite (1 minute pour se réveiller), et la base SQLite est effacée à chaque redémarrage. Parfait pour une démo ; pour garder les photos, il faut une base PostgreSQL ou un disque payant.
 

@@ -7,9 +7,10 @@ services:
       - "8000:8000"
     environment:
       NICHOIR_DB: /data/nichoir.db   # la base est rangée dans un volume : elle survit aux redémarrages
-      SECRET_KEY: change-moi-avec-une-longue-phrase   # signe les jetons de connexion
-      # MDP_PROF: un-autre-mot-de-passe              # mots de passe des comptes créés au 1er lancement
+      # Mots de passe des comptes créés au 1er lancement (sinon : ceux du README, connus de tous)
+      # MDP_PROF: un-autre-mot-de-passe
       # MDP_ELEVE: un-autre-mot-de-passe
+      # DUREE_SESSION_HEURES: "8"                     # combien de temps on reste connecté
     volumes:
       - nichoir_data:/data
     restart: unless-stopped

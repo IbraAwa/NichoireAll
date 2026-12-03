@@ -29,17 +29,11 @@ def prendre_photo(camera):
 
 
 def envoyer_photo(chemin):
-    """Envoie la photo à l'API. Renvoie True si elle est bien arrivée."""
+    """Envoie la photo à l'API (c'est la mission 2). Renvoie True si elle est bien arrivée."""
     try:
-        entete = se_connecter()   # un jeton neuf à chaque envoi : il n'expire jamais en route
-        with open(chemin, "rb") as fichier:
-            reponse = requests.post(
-                f"{API_URL}/photos",
-                data={"nichoir_id": NICHOIR_ID},
-                files={"photo": (chemin.name, fichier, "image/jpeg")},
-                headers=entete,
-                timeout=90,
-            )
+        reponse = envoyer(chemin, se_connecter())
+        if reponse.status_code == 401:   # session expirée : on se reconnecte et on réessaie une fois
+            reponse = envoyer(chemin, se_connecter(nouvelle=True))
     except RuntimeError as erreur:
         print("   ✗", erreur)
         return False
@@ -53,6 +47,18 @@ def envoyer_photo(chemin):
 
     print("   ✗ L'API a refusé la photo :", reponse.status_code, reponse.text)
     return False
+
+
+def envoyer(chemin, entete):
+    """Le POST /photos lui-même, avec l'en-tête de connexion."""
+    with open(chemin, "rb") as fichier:
+        return requests.post(
+            f"{API_URL}/photos",
+            data={"nichoir_id": NICHOIR_ID},
+            files={"photo": (chemin.name, fichier, "image/jpeg")},
+            headers=entete,
+            timeout=90,
+        )
 
 
 def main():
