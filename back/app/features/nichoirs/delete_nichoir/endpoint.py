@@ -5,16 +5,12 @@ from . import handler
 bp = Blueprint("delete_nichoir", __name__)
 
 
-@bp.delete("/nichoirs/<int:nichoir_id>")   # déjà fait : la route DELETE /nichoirs/3
+@bp.delete("/nichoirs/<int:nichoir_id>")
 def delete_nichoir(nichoir_id):
-    """
-    MISSION 2 · ÉTAPE 1 — Le HTTP
-    Même principe que la mission 1 : regarde app/features/photos/delete_photo/endpoint.py
-    """
-    # TODO 1 : appeler le handler et garder le résultat (True / False)
+    """Supprime un nichoir (et toutes ses photos)."""
+    supprime = handler.handle(nichoir_id)
 
-    # TODO 2 : si le nichoir n'a pas été supprimé -> erreur 404 "Nichoir introuvable"
+    if not supprime:
+        return jsonify(error="Nichoir introuvable"), 404
 
-    # TODO 3 : sinon -> réponse vide avec le code 204
-
-    raise NotImplementedError("delete_nichoir/endpoint.py")   # <- efface cette ligne quand c'est codé
+    return "", 204

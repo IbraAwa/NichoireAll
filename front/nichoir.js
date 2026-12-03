@@ -181,49 +181,45 @@ document.getElementById("form-photo").addEventListener("submit", ajouterPhoto);
 
 // =====================================================
 //  MISSION 1 : supprimer une photo   (route : DELETE /photos/<id>)
-//  Le bouton « Supprimer » sous chaque photo appelle cette fonction.
 // =====================================================
 async function supprimerPhoto(idPhoto) {
   if (!confirm("Supprimer cette photo ?")) {
-    return;   // déjà fait : l'utilisateur a cliqué sur "Annuler"
+    return;   // l'utilisateur a cliqué sur "Annuler"
   }
 
-  // TODO 1 : appeler l'API avec la méthode DELETE et garder la réponse :
-  //          const reponse = await fetch(`${API_URL}/photos/${idPhoto}`, { method: "DELETE" });
+  const reponse = await fetch(`${API_URL}/photos/${idPhoto}`, { method: "DELETE" });
 
-  // TODO 2 : si reponse.ok est vrai -> rafraichir();   (la photo disparaît de la page)
-  //          sinon                  -> alert("La photo n'a pas pu être supprimée.");
-
-  alert("Mission 1 à coder : la fonction supprimerPhoto() dans front/nichoir.js");   // <- à effacer
+  if (reponse.ok) {
+    rafraichir();
+  } else {
+    alert("La photo n'a pas pu être supprimée.");
+  }
 }
 
 
 // =====================================================
 //  MISSION 2 : supprimer le nichoir   (route : DELETE /nichoirs/<id>)
-//  Le bouton « Supprimer le nichoir » appelle cette fonction.
 // =====================================================
 async function supprimerNichoir() {
   if (!confirm("Supprimer ce nichoir et toutes ses photos ?")) {
     return;
   }
 
-  // TODO 1 : appeler l'API : DELETE sur `${API_URL}/nichoirs/${idNichoir}`
-  //          (regarde ta mission 1 : c'est presque pareil)
+  const reponse = await fetch(`${API_URL}/nichoirs/${idNichoir}`, { method: "DELETE" });
 
-  // TODO 2 : si c'est ok, le nichoir n'existe plus : on retourne à l'accueil avec
-  //          window.location.href = "index.html";
-  //          sinon -> un alert() pour prévenir que ça n'a pas marché
-
-  alert("Mission 2 à coder : la fonction supprimerNichoir() dans front/nichoir.js");   // <- à effacer
+  if (reponse.ok) {
+    window.location.href = "index.html";   // le nichoir n'existe plus : retour à l'accueil
+  } else {
+    alert("Le nichoir n'a pas pu être supprimé.");
+  }
 }
 
 
 // =====================================================
 //  MISSION 3 : modifier le nichoir   (route : PUT /nichoirs/<id>)
-//  Le bouton « Modifier le nichoir » appelle cette fonction.
 // =====================================================
 async function modifierNichoir() {
-  // Déjà fait : prompt() ouvre une petite fenêtre pour taper du texte (null si "Annuler")
+  // prompt() ouvre une petite fenêtre pour taper du texte (null si "Annuler")
   const nouveauNom = prompt("Nouveau nom du nichoir :", nichoirActuel.name);
   if (nouveauNom === null) {
     return;
@@ -233,44 +229,48 @@ async function modifierNichoir() {
     return;
   }
 
-  // TODO 1 : appeler l'API en PUT, en envoyant du JSON.
-  //          Modèle : la fonction ajouterNichoir() dans front/nichoirs.js (même chose, avec POST)
-  //          - l'adresse : `${API_URL}/nichoirs/${idNichoir}`
-  //          - method: "PUT"
-  //          - headers: { "Content-Type": "application/json" }
-  //          - body: JSON.stringify({ name: nouveauNom, location: nouveauLieu })
+  const reponse = await fetch(`${API_URL}/nichoirs/${idNichoir}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: nouveauNom, location: nouveauLieu }),
+  });
 
-  // TODO 2 : si reponse.ok -> rafraichir();   (le nouveau nom s'affiche)
-  //          sinon -> lire l'erreur et l'afficher :
-  //                   const erreur = await reponse.json();
-  //                   alert(erreur.error);
-
-  alert("Mission 3 à coder : la fonction modifierNichoir() dans front/nichoir.js");   // <- à effacer
+  if (reponse.ok) {
+    rafraichir();
+  } else {
+    const erreur = await reponse.json();
+    alert(erreur.error);
+  }
 }
 
 
 // =====================================================
 //  BONUS : le direct vidéo du Raspberry
 //  Le guide de A à Z : front/BONUS_DIRECT.md
-//  La section HTML (nichoir.html) et le style (style.css) sont déjà faits.
 // =====================================================
 function afficherFlux() {
   const video = document.getElementById("flux-video");     // la balise <img> du direct
   const statut = document.getElementById("flux-statut");   // le petit texte en dessous
 
-  // TODO 1 : chercher l'adresse du flux de CE nichoir dans FLUX_VIDEO (commun.js)
-  //          const adresse = FLUX_VIDEO[idNichoir];
+  // 1. L'adresse du flux de CE nichoir (commun.js)
+  const adresse = FLUX_VIDEO[idNichoir];
 
-  // TODO 2 : pas d'adresse pour ce nichoir (undefined) ?
-  //          -> on garde le message « Pas de caméra en direct… » et on s'arrête : return;
+  // 2. Pas de caméra en direct pour ce nichoir : on garde le message de départ
+  if (!adresse) {
+    return;
+  }
 
-  // TODO 3 : prévoir la panne AVANT de brancher le flux : si l'image ne charge pas,
-  //          video.onerror = () => { … } doit : cacher la vidéo (video.hidden = true),
-  //          écrire « Direct coupé : 5_flux_video.py tourne-t-il sur le Raspberry ? » dans statut,
-  //          et ajouter la classe "erreur" au statut (statut.classList.add("erreur")).
+  // 3. Si l'image ne charge pas (Raspberry éteint, script arrêté…)
+  video.onerror = () => {
+    video.hidden = true;
+    statut.textContent = "Direct coupé : 5_flux_video.py tourne-t-il sur le Raspberry ?";
+    statut.classList.add("erreur");
+  };
 
-  // TODO 4 : brancher le flux : video.src = adresse;  puis  video.hidden = false;
-  //          et écrire dans statut : `En direct depuis ${adresse}`
+  // 4. On branche le flux : le navigateur affiche les images au fur et à mesure
+  video.src = adresse;
+  video.hidden = false;
+  statut.textContent = `En direct depuis ${adresse}`;
 }
 
 
