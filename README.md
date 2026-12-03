@@ -8,9 +8,16 @@ NichoireAll/
 ├── PROMPT_IA.md        ← comment demander de l'aide à une IA
 ├── back/               ← l'API en Python : elle garde les données
 ├── front/              ← le site : les pages que l'on voit dans le navigateur (bonus direct : front/BONUS_DIRECT.md)
+├── slides/             ← les slides en PDF, à télécharger
 ├── raspberry/          ← les scripts du nichoir (caméra + détecteur) : voir raspberry/README.md
 └── docker-compose.yml  ← lancer l'API pour toute la classe sur le PC du prof
 ```
+
+## 📥 Les slides du jour 3 (à télécharger)
+
+**[⬇️ Télécharger le PDF des slides du jour 3](https://github.com/IbraAwa/NichoireAll/raw/main/slides/Nichoir-connecte-Jour-3.pdf)**
+
+Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe quel ordinateur, même sans internet.
 
 ## Back, front : qui fait quoi ?
 
