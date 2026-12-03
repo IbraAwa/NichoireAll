@@ -6,7 +6,7 @@ from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.db import COMPTES_DE_DEMO, MDP_PAR_DEFAUT, init_db
+from app.db import init_db
 
 # ---- Nichoirs ----
 from app.features.nichoirs.get_nichoirs.endpoint import bp as get_nichoirs_bp
@@ -86,12 +86,4 @@ def create_app():
         reponse.headers["Cache-Control"] = "no-store"                # rien de sensible ne reste en cache
         return reponse
 
-    avertir_si_mots_de_passe_par_defaut()
     return app
-
-
-def avertir_si_mots_de_passe_par_defaut():
-    """Prévient dans le terminal si les comptes utilisent encore les mots de passe du README."""
-    if any(mdp in MDP_PAR_DEFAUT for _, mdp, _ in COMPTES_DE_DEMO):
-        print("⚠️  Comptes de démo avec les mots de passe par défaut : changez MDP_PROF et MDP_ELEVE "
-              "avant de mettre l'API en ligne.", file=sys.stderr)

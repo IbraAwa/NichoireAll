@@ -5,12 +5,9 @@ services:
     build: ./back
     ports:
       - "8000:8000"
+    env_file: ./back/.env            # les secrets (mots de passe) : jamais sur GitHub
     environment:
       NICHOIR_DB: /data/nichoir.db   # la base est rangée dans un volume : elle survit aux redémarrages
-      # Mots de passe des comptes créés au 1er lancement (sinon : ceux du README, connus de tous)
-      # MDP_PROF: un-autre-mot-de-passe
-      # MDP_ELEVE: un-autre-mot-de-passe
-      # DUREE_SESSION_HEURES: "8"                     # combien de temps on reste connecté
     volumes:
       - nichoir_data:/data
     restart: unless-stopped

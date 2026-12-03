@@ -1,3 +1,4 @@
 flask==3.1.*
 flask-cors==5.*
+python-dotenv==1.*   # lit les secrets dans le fichier .env
 gunicorn==23.*    # serveur pour Docker et Render (inutile sous Windows)

@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 nichoir.db
+
+# Les secrets : jamais sur GitHub (voir back/.env.example et raspberry/.env.example)
+.env

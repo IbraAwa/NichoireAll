@@ -28,14 +28,11 @@ Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe qu
 | **Élève** | compte `eleve` | Tout : créer, modifier, supprimer des nichoirs et des photos |
 | **Professeur** | compte `prof` | Tout (mêmes droits que l'élève pour l'instant) |
 
-**Les comptes de démo** (créés au premier lancement de l'API) :
+**Les comptes** `prof` et `eleve`. Leurs mots de passe ne sont **ni dans le code, ni sur GitHub** : ils sont dans un fichier secret.
 
-| Nom d'utilisateur | Mot de passe | Rôle |
-|---|---|---|
-| `prof` | `nichoir-prof` | professeur |
-| `eleve` | `nichoir-eleve` | élève |
-
-> En ligne (Render, Docker), changez-les avec les variables d'environnement `MDP_PROF` et `MDP_ELEVE` **avant le premier lancement** (les comptes sont créés une seule fois).
+- **Sur votre ordinateur** : au premier lancement de l'API (`python run.py`), le fichier `back/.env` est créé tout seul, avec des mots de passe tirés au hasard. Ouvrez-le dans VS Code pour les lire ou les changer, puis relancez l'API. Ce fichier est dans `.gitignore` : il ne part jamais sur GitHub. Le modèle est `back/.env.example`.
+- **Sur Render** : voir la section « L'API en ligne » plus bas.
+- **Mot de passe changé dans `.env`** + API relancée : le nouveau mot de passe s'applique, et les sessions ouvertes avec l'ancien sont fermées.
 
 **Comment ça marche (tout est en vertical slices dans `back/app/features/auth/`) :**
 
@@ -191,6 +188,14 @@ Si une image ne charge pas (pas d'internet), un oiseau dessiné la remplace : c'
 
 ## L'API pour toute la classe (PC du prof, avec Docker)
 
+D'abord, une seule fois : le fichier secret des mots de passe.
+
+```bash
+cp back/.env.example back/.env     # Windows : copy back\.env.example back\.env
+```
+
+Ouvrez `back/.env` et remplacez les deux `remplacez-moi` par vos mots de passe (8 caractères minimum). Puis :
+
 ```bash
 docker compose up --build
 ```
@@ -210,7 +215,8 @@ Sur render.com : **New → Web Service** → le repo `NichoireAll`, puis :
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `gunicorn --workers 1 --threads 4 "app:create_app()"` |
 | Instance Type | Free |
-| Environment | `MDP_PROF` et `MDP_ELEVE` = les mots de passe des comptes · `TRUST_PROXY` = `1` (Render est un relais : sans ça, l'anti-force brute bloquerait tout le monde d'un coup) |
+| Secrets | Onglet **Environment** → **Secret Files** → fichier `.env`, avec le contenu de `back/.env.example` rempli (vos vrais mots de passe). Ou bien **Add from .env** pour créer les variables d'un coup. |
+| Variable en plus | `TRUST_PROXY` = `1` (Render est un relais : sans ça, l'anti-force brute bloquerait tout le monde d'un coup) |
 
 ⚠️ Version gratuite : le serveur s'endort après 15 minutes sans visite (1 minute pour se réveiller), et la base SQLite est effacée à chaque redémarrage. Parfait pour une démo ; pour garder les photos, il faut une base PostgreSQL ou un disque payant.
 

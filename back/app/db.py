@@ -3,7 +3,9 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from app.config import secret   # charge les secrets (.env) avant tout le reste
 
 ROOT = Path(__file__).resolve().parent.parent
 # La base = un simple fichier. Docker peut le ranger ailleurs avec la variable NICHOIR_DB.
@@ -25,29 +27,20 @@ def get_connection():
 
 
 def init_db(reset=False):
-    """Crée la base + les données de démo si le fichier n'existe pas encore."""
+    """Crée la base + les données de démo si besoin, puis met les comptes à jour."""
     if reset and DB_PATH.exists():
         DB_PATH.unlink()
-    if DB_PATH.exists():
-        ajouter_comptes_si_absents()   # une base d'avant la connexion : on lui ajoute les comptes
-        return
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with get_connection() as conn:
-        conn.executescript((SQL_DIR / "schema.sql").read_text(encoding="utf-8"))
-        conn.executescript((SQL_DIR / "seed.sql").read_text(encoding="utf-8"))
-        creer_comptes_de_demo(conn)
+    if not DB_PATH.exists():
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with get_connection() as conn:
+            conn.executescript((SQL_DIR / "schema.sql").read_text(encoding="utf-8"))
+            conn.executescript((SQL_DIR / "seed.sql").read_text(encoding="utf-8"))
+    else:
+        mettre_le_schema_a_jour()
+    synchroniser_comptes()
 
 
-# Les comptes créés au premier lancement.
-# Les mots de passe peuvent être changés avec des variables d'environnement (Docker, Render).
-MDP_PAR_DEFAUT = {"nichoir-prof", "nichoir-eleve"}
-COMPTES_DE_DEMO = [
-    ("prof", os.environ.get("MDP_PROF", "nichoir-prof"), "professeur"),
-    ("eleve", os.environ.get("MDP_ELEVE", "nichoir-eleve"), "eleve"),
-]
-
-
-def ajouter_comptes_si_absents():
+def mettre_le_schema_a_jour():
     """
     Pour une base créée avant la connexion : on relance schema.sql.
     Les tables qui existent déjà sont gardées (CREATE TABLE IF NOT EXISTS),
@@ -58,14 +51,35 @@ def ajouter_comptes_si_absents():
     schema = schema.replace("CREATE TABLE photos", "CREATE TABLE IF NOT EXISTS photos")
     with get_connection() as conn:
         conn.executescript(schema)
-        if conn.execute("SELECT COUNT(*) FROM utilisateurs").fetchone()[0] == 0:
-            creer_comptes_de_demo(conn)
 
 
-def creer_comptes_de_demo(conn):
-    """Ajoute les comptes de démo, avec l'empreinte (hash) de leur mot de passe."""
-    for username, mot_de_passe, role in COMPTES_DE_DEMO:
-        conn.execute(
-            "INSERT INTO utilisateurs (username, password_hash, role) VALUES (?, ?, ?)",
-            (username, generate_password_hash(mot_de_passe), role),
-        )
+# Les comptes. Leurs mots de passe viennent des secrets (back/.env, ou Render), jamais du code.
+def comptes():
+    return [
+        ("prof", secret("MDP_PROF"), "professeur"),
+        ("eleve", secret("MDP_ELEVE"), "eleve"),
+    ]
+
+
+def synchroniser_comptes():
+    """
+    À chaque démarrage : chaque compte existe, avec le mot de passe des secrets.
+    Si le mot de passe a changé dans .env, on met à jour son empreinte
+    et on ferme les sessions ouvertes avec l'ancien mot de passe.
+    """
+    with get_connection() as conn:
+        for username, mot_de_passe, role in comptes():
+            row = conn.execute(
+                "SELECT id, password_hash FROM utilisateurs WHERE username = ?", (username,)
+            ).fetchone()
+            if row is None:
+                conn.execute(
+                    "INSERT INTO utilisateurs (username, password_hash, role) VALUES (?, ?, ?)",
+                    (username, generate_password_hash(mot_de_passe), role),
+                )
+            elif not check_password_hash(row["password_hash"], mot_de_passe):
+                conn.execute(
+                    "UPDATE utilisateurs SET password_hash = ?, role = ? WHERE id = ?",
+                    (generate_password_hash(mot_de_passe), role, row["id"]),
+                )
+                conn.execute("DELETE FROM sessions WHERE utilisateur_id = ?", (row["id"],))

@@ -7,10 +7,10 @@
 #  - API en ligne sur Render             : "https://nichoir-api.onrender.com"
 API_URL = "http://192.168.1.50:8000"
 
-# Le compte utilisé par le Raspberry pour envoyer les photos
-# (l'API refuse les photos des visiteurs : il faut être connecté)
+# Le compte du SITE utilisé par le Raspberry pour envoyer les photos
+# (l'API refuse les photos des visiteurs : il faut être connecté).
+# Le mot de passe n'est PAS ici : il est dans le fichier secret raspberry/.env (jamais sur GitHub).
 UTILISATEUR = "eleve"
-MOT_DE_PASSE = "nichoir-eleve"
 
 # Le numéro de VOTRE nichoir (regardez la liste sur le site, ou GET /nichoirs)
 NICHOIR_ID = 1

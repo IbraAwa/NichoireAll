@@ -90,11 +90,20 @@
 
 **Risque accepté :** un utilisateur **connecté** peut encore enregistrer une adresse `https://` vers n'importe quel site. Comme seuls le prof et les élèves peuvent le faire, c'est acceptable en classe. Pour aller plus loin : n'autoriser que certains sites (liste blanche), ou supprimer l'envoi d'image par adresse.
 
-## 8. Mots de passe par défaut — ⚠️ action du prof
+## 8. Mots de passe en clair dans le dépôt — 🟠 élevée
 
-Les comptes `prof` / `nichoir-prof` et `eleve` / `nichoir-eleve` sont écrits dans le README public. Les mots de passe sont stockés avec **scrypt** (`werkzeug`), jamais en clair, mais ils sont connus de tous.
+**Avant :** `nichoir-prof` et `nichoir-eleve` étaient écrits dans `back/app/db.py`, `raspberry/config.py`, `requests.http` et le README public. N'importe qui pouvait se connecter.
 
-**À faire avant la mise en ligne (Render, Docker) :** définir `MDP_PROF` et `MDP_ELEVE` **avant le premier lancement** (les comptes sont créés une seule fois). L'API affiche un avertissement dans le terminal tant que les mots de passe par défaut sont utilisés.
+**Après :** plus aucun mot de passe dans le dépôt.
+- **API :** les mots de passe viennent d'un **fichier secret `.env`**, dans `.gitignore`, donc jamais envoyé sur GitHub. `back/app/config.py` le lit avec `python-dotenv`, dans cet ordre de priorité : variables d'environnement, puis fichier secret Render `/etc/secrets/.env`, puis `back/.env`.
+- **Premier lancement :** s'il n'y a aucun secret, `back/.env` est créé avec des mots de passe **tirés au hasard**. Il n'existe donc jamais de mot de passe « par défaut » connu de tous.
+- **Mot de passe trop court** (moins de 8 caractères) ou laissé à `remplacez-moi` : l'API refuse de démarrer, avec un message clair.
+- **Mot de passe changé dans `.env`** puis API relancée : l'empreinte est mise à jour, et toutes les sessions ouvertes avec l'ancien sont fermées (testé).
+- **Raspberry :** le mot de passe est dans `raspberry/.env` (modèle : `raspberry/.env.example`), lu par `connexion.py`.
+- **Docker :** `env_file: ./back/.env`. Le `.env` est exclu de l'image (`.dockerignore`).
+- **Render :** Secret File `.env` ou variables d'environnement.
+
+> ⚠️ Les anciens mots de passe (`nichoir-prof`, `nichoir-eleve`) restent visibles dans l'**historique** Git. Ils ne servent plus à rien : chaque installation a maintenant ses propres mots de passe. **Ne réutilisez jamais ces deux valeurs.**
 
 ## 9 à 13. Les autres corrections
 
@@ -123,7 +132,7 @@ Toutes les requêtes SQL utilisent des **paramètres** (`?`) : les valeurs envoy
 | Le jeton est rangé dans le navigateur (`localStorage`), lisible par JavaScript | Les failles XSS sont corrigées. Un cookie `HttpOnly` demanderait une protection CSRF et ne marche pas avec les pages ouvertes en double-cliquant (`file://`) | Cookie `HttpOnly` + `SameSite=Strict` quand le site est hébergé sur la même adresse que l'API |
 | En classe, l'API est en `http://` : le jeton passe en clair sur le Wi-Fi | Réseau local de la classe, durée limitée | Render fournit `https://` automatiquement |
 | CORS ouvert à toutes les origines (`*`) | Le jeton voyage dans un en-tête, pas dans un cookie : un autre site ne peut pas l'utiliser à votre place | `CORS_ORIGINS=https://votre-site.onrender.com` |
-| Le mot de passe du compte est écrit dans `raspberry/config.py` | Le Raspberry est dans le nichoir, à l'école | Un compte dédié au Raspberry, avec un mot de passe à lui |
+| Le mot de passe du site est en clair dans `raspberry/.env`, sur la carte microSD | Le Raspberry est dans le nichoir, à l'école, et le fichier n'est pas sur GitHub | Un compte dédié au Raspberry, avec un mot de passe à lui |
 | Le direct vidéo (`5_flux_video.py`) n'a pas de mot de passe | Lecture seule, réseau local, désactivé par défaut | Le mettre derrière l'API, ou ajouter un mot de passe |
 | Professeur et élève ont les mêmes droits | C'est le choix actuel | Modifier `ROLES_ECRITURE` dans `back/app/securite.py` |
 | Un utilisateur connecté peut modifier ou supprimer les nichoirs des autres | Pas de notion de « propriétaire » pour l'instant | Ajouter une colonne `cree_par` et vérifier qui supprime |
@@ -132,7 +141,7 @@ Toutes les requêtes SQL utilisent des **paramètres** (`?`) : les valeurs envoy
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `MDP_PROF` / `MDP_ELEVE` | ceux du README | Mots de passe des comptes, au premier lancement |
+| `MDP_PROF` / `MDP_ELEVE` | tirés au hasard dans `back/.env` | Mots de passe des comptes (8 caractères min.) |
 | `DUREE_SESSION_HEURES` | `8` | Durée d'une session |
 | `TRUST_PROXY` | (vide) | `1` sur Render : lire la vraie adresse IP des visiteurs |
 | `CORS_ORIGINS` | `*` | Les sites autorisés à appeler l'API |

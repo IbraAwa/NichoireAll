@@ -1,7 +1,7 @@
 ### =====================================================
 ### CONNEXION : les GET sont ouverts à tous (visiteurs).
 ### Pour créer, modifier ou supprimer, il faut un jeton.
-### 1. Envoie d'abord « Se connecter » ci-dessous.
+### 1. Mets le mot de passe MDP_ELEVE (fichier back/.env), puis envoie « Se connecter ».
 ### 2. Les demandes suivantes utilisent {{token}} automatiquement.
 ### =====================================================
 
@@ -11,7 +11,7 @@ Content-Type: application/json
 
 {
   "username": "eleve",
-  "password": "nichoir-eleve"
+  "password": "le-mot-de-passe-de-back/.env"
 }
 
 ###

@@ -16,7 +16,8 @@ cd NichoireAll/raspberry
 | Réglage | À mettre |
 |---|---|
 | `API_URL` | L'adresse de l'API : `http://<IP du PC du prof>:8000` en classe, ou l'adresse Render |
-| `UTILISATEUR`, `MOT_DE_PASSE` | Le compte qui envoie les photos (l'API refuse les visiteurs) : `eleve` / `nichoir-eleve` par défaut |
+| `UTILISATEUR` | Le compte du site qui envoie les photos (l'API refuse les visiteurs) : `eleve` |
+| **`.env`** (fichier secret) | `cp .env.example .env`, puis `nano .env` : mettez `MOT_DE_PASSE=` le mot de passe donné par le prof. Jamais sur GitHub. |
 | `NICHOIR_ID` | Le numéro de **votre** nichoir |
 | `PIR_GPIO` | `17` si le fil OUT du détecteur est sur la broche physique n° 11 |
 
