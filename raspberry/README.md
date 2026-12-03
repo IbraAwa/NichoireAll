@@ -58,5 +58,5 @@ crontab -e
 Ajoutez en bas (en remplaçant `eleve` par votre nom d'utilisateur) :
 
 ```
-@reboot sleep 30 && cd /home/eleve/NichoireAll/raspberry && python3 4_nichoir.py >> nichoir.log 2>&1
+@reboot sleep 30 && cd /home/eleve/NichoireAll/raspberry && python3 -u 4_nichoir.py >> nichoir.log 2>&1
 ```
