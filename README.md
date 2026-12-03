@@ -24,18 +24,19 @@ nichoir-workspace/
 - Le **back** reçoit les demandes, vérifie, et parle à la base.
 - Ils se parlent en **JSON**.
 
-## Démarrer (à faire une seule fois au début)
+## Démarrer
 
-Il faut **Python 3.10 ou plus**. Sur Windows, coche « Add python.exe to PATH » pendant l'installation.
+**Installer Python** (une seule fois) : sur https://www.python.org/downloads, cliquez sur le gros bouton jaune.
+Dans l'installeur, **cochez « Add python.exe to PATH »**, puis « Install Now ». Pas besoin d'être administrateur.
+Pas le droit d'installer un programme ? Prenez « Python 3.13 » dans le Microsoft Store.
+
+Pas de Node.js à installer : le front s'ouvre d'un double-clic.
 
 **1. Le back** — dans un terminal VS Code (Terminal → Nouveau terminal) :
 
 ```bash
 cd back
-python -m venv .venv
-.venv\Scripts\activate           # Windows
-# source .venv/bin/activate      # Mac / Linux
-pip install -r requirements.txt
+pip install -r requirements.txt     # une seule fois : installe Flask
 python run.py
 ```
 
@@ -43,7 +44,7 @@ Laisse ce terminal ouvert : c'est ton API. Teste-la en ouvrant http://localhost:
 
 **2. Le front** — double-clique sur `front/index.html`. C'est tout.
 
-> Les fois suivantes : `cd back`, `.venv\Scripts\activate`, `python run.py`.
+> Les fois suivantes : `cd back` puis `python run.py`.
 > Remettre la base comme au début : `python reset_db.py` (dans le dossier `back`).
 
 ## Les routes de l'API
@@ -116,7 +117,9 @@ Si une image ne charge pas (pas d'internet), un oiseau dessiné la remplace : c'
 |---|---|
 | « API injoignable » sur le site | Le terminal avec `python run.py` est fermé ou affiche une erreur |
 | `python` n'est pas reconnu | Réinstalle Python en cochant « Add python.exe to PATH » |
-| `No module named flask` | Tu as oublié `.venv\Scripts\activate` avant `python run.py` |
+| `No module named flask` | Tu as oublié `pip install -r requirements.txt` (dans le dossier `back`) |
+| `pip` n'est pas reconnu | Tape `python -m pip install -r requirements.txt` |
+| `python` ouvre le Microsoft Store | La case « Add python.exe to PATH » n'était pas cochée : relance l'installeur |
 | Rien ne change sur le site après une modification du JS | Recharge la page : Ctrl + F5 |
 | Rien ne change dans l'API après une modification du Python | Regarde le terminal : il redémarre seul, sauf s'il y a une erreur (elle est écrite en rouge) |
 
