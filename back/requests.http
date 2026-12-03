@@ -1,0 +1,63 @@
+### Santé de l'API
+GET http://localhost:8000/health
+
+### Lire les nichoirs
+GET http://localhost:8000/nichoirs
+
+### Lire toutes les photos
+GET http://localhost:8000/photos
+
+### Lire les photos du nichoir 2
+GET http://localhost:8000/photos?nichoir_id=2
+
+### Voir l'image n°1 (redirige vers Wikimedia pour les données de démo)
+GET http://localhost:8000/photos/1/image
+
+### Ajouter une photo par URL (JSON)
+POST http://localhost:8000/photos
+Content-Type: application/json
+
+{
+  "nichoir_id": 2,
+  "species": "Mésange bleue",
+  "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eurasian_blue_tit_Lancashire.jpg?width=800"
+}
+
+### Ajouter une photo en fichier (ce que fera le Raspberry)
+POST http://localhost:8000/photos
+Content-Type: multipart/form-data; boundary=NICHOIR
+
+--NICHOIR
+Content-Disposition: form-data; name="nichoir_id"
+
+1
+--NICHOIR
+Content-Disposition: form-data; name="photo"; filename="oiseau.jpg"
+Content-Type: image/jpeg
+
+< ./oiseau.jpg
+--NICHOIR--
+
+### Ajouter un nichoir
+POST http://localhost:8000/nichoirs
+Content-Type: application/json
+
+{
+  "name": "Nichoir 4",
+  "location": "Potager"
+}
+
+### MISSION 1 : supprimer la photo n°1
+DELETE http://localhost:8000/photos/1
+
+### MISSION 2 : supprimer le nichoir n°3 (et ses photos)
+DELETE http://localhost:8000/nichoirs/3
+
+### MISSION 3 : modifier le nichoir n°2
+PUT http://localhost:8000/nichoirs/2
+Content-Type: application/json
+
+{
+  "name": "Nichoir du jardin",
+  "location": "Près du grand chêne"
+}

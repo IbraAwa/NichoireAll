@@ -1,0 +1,46 @@
+from flask import Flask, jsonify
+from flask_cors import CORS
+
+from app.db import init_db
+
+# ---- Nichoirs ----
+from app.features.nichoirs.get_nichoirs.endpoint import bp as get_nichoirs_bp
+from app.features.nichoirs.create_nichoir.endpoint import bp as create_nichoir_bp
+from app.features.nichoirs.update_nichoir.endpoint import bp as update_nichoir_bp   # MISSION 3
+from app.features.nichoirs.delete_nichoir.endpoint import bp as delete_nichoir_bp   # MISSION 2
+
+# ---- Photos ----
+from app.features.photos.get_photos.endpoint import bp as get_photos_bp
+from app.features.photos.create_photo.endpoint import bp as create_photo_bp
+from app.features.photos.get_photo_image.endpoint import bp as get_photo_image_bp
+from app.features.photos.delete_photo.endpoint import bp as delete_photo_bp         # MISSION 1
+
+
+def create_app():
+    init_db()  # crée nichoir.db au premier lancement
+
+    app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 Mo max par photo
+    app.json.ensure_ascii = False  # affiche "Mésange" et pas "Mésange"
+    CORS(app)  # autorise les pages du front à appeler l'API
+
+    # Une feature = un dossier = un blueprint à enregistrer ici
+    app.register_blueprint(get_nichoirs_bp)
+    app.register_blueprint(create_nichoir_bp)
+    app.register_blueprint(update_nichoir_bp)
+    app.register_blueprint(delete_nichoir_bp)
+    app.register_blueprint(get_photos_bp)
+    app.register_blueprint(create_photo_bp)
+    app.register_blueprint(get_photo_image_bp)
+    app.register_blueprint(delete_photo_bp)
+
+    @app.get("/health")
+    def health():
+        return jsonify(status="ok")
+
+    # Une slice pas encore codée lève NotImplementedError -> on répond 501
+    @app.errorhandler(NotImplementedError)
+    def pas_encore_code(erreur):
+        return jsonify(error=f"Pas encore codé : {erreur}"), 501
+
+    return app

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Ailes de l'École · Nichoir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="entete">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 120 80" width="60" height="40" aria-hidden="true">
+          <ellipse cx="55" cy="45" rx="32" ry="20" fill="#2B2A26"/>
+          <circle cx="85" cy="30" r="13" fill="#2B2A26"/>
+          <polygon points="96,30 110,33 96,36" fill="#B5562C"/>
+          <polygon points="25,42 4,30 8,54" fill="#2B2A26"/>
+          <circle cx="88" cy="27" r="2.5" fill="#F4EEDF"/>
+        </svg>
+        <span>Les Ailes de l'École</span>
+      </a>
+      <nav>
+        <a href="index.html" class="actif">Nichoirs</a>
+      </nav>
+    </header>
+
+    <a class="retour" href="index.html">← Tous les nichoirs</a>
+
+    <section class="nichoir-titre">
+      <p class="sur-titre" id="numero">Nichoir</p>
+      <h1 id="nom">Chargement…</h1>
+      <p id="lieu"></p>
+      <div class="actions">
+        <button class="bouton" onclick="modifierNichoir()">Modifier le nichoir</button>         <!-- MISSION 3 -->
+        <button class="bouton danger" onclick="supprimerNichoir()">Supprimer le nichoir</button> <!-- MISSION 2 -->
+      </div>
+    </section>
+
+    <!-- La dernière photo, en grand, comme un cadre photo -->
+    <section class="direct">
+      <div id="derniere-photo"></div>
+
+      <div>
+        <p class="pastille"><span class="point"></span> EN DIRECT</p>
+        <p id="derniere-visite"></p>
+        <p class="chiffre" id="nb-photos">0</p>
+        <p>photo(s) dans le carnet</p>
+        <p class="statut" id="statut"></p>
+      </div>
+    </section>
+
+    <h2 class="section-titre">Le carnet du nichoir</h2>
+
+    <!-- Les autres photos sont ajoutées ici par nichoir.js -->
+    <main class="fiches" id="carnet"></main>
+
+    <!-- EXEMPLE COMPLET : le formulaire pour envoyer une photo (voir nichoir.js) -->
+    <h2 class="section-titre">Ajouter une photo</h2>
+    <form class="formulaire cadre" id="form-photo">
+      <label>Photo (JPEG ou PNG)
+        <input type="file" name="photo" accept="image/jpeg,image/png" required>
+      </label>
+      <label>Espèce (facultatif)
+        <input type="text" name="species" placeholder="Mésange bleue">
+      </label>
+      <button class="bouton" type="submit">Envoyer la photo</button>
+    </form>
+
+  </div>
+
+  <script src="commun.js"></script>
+  <script src="nichoir.js"></script>
+</body>
+</html>
