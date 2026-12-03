@@ -221,3 +221,13 @@ a.fiche:hover { transform: rotate(0) scale(1.03); }
   border-radius: 6px;
   background: white;
 }
+
+
+/* ---------- BONUS · Le direct vidéo ---------- */
+.flux { max-width: 680px; transform: rotate(0.5deg); }
+.flux .video {
+  aspect-ratio: 4 / 3;
+  background: var(--encre);   /* écran noir tant que le flux n'est pas là */
+  overflow: hidden;
+}
+.flux .video img { width: 100%; height: 100%; object-fit: cover; display: block; }

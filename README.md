@@ -7,7 +7,7 @@ NichoireAll/
 ├── README.md           ← tu es ici
 ├── PROMPT_IA.md        ← comment demander de l'aide à une IA
 ├── back/               ← l'API en Python : elle garde les données
-├── front/              ← le site : les pages que l'on voit dans le navigateur
+├── front/              ← le site : les pages que l'on voit dans le navigateur (bonus direct : front/BONUS_DIRECT.md)
 ├── raspberry/          ← les scripts du nichoir (caméra + détecteur) : voir raspberry/README.md
 └── docker-compose.yml  ← lancer l'API pour toute la classe sur le PC du prof
 ```

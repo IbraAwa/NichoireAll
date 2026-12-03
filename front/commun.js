@@ -5,6 +5,14 @@
 // L'adresse de notre API Flask
 const API_URL = "http://localhost:8000";
 
+// BONUS · LE DIRECT VIDÉO
+// Pour chaque nichoir qui a une caméra en direct : son numéro -> l'adresse de son flux.
+// L'adresse est affichée par « python3 5_flux_video.py » sur le Raspberry.
+// Exemple : const FLUX_VIDEO = { 1: "http://192.168.1.42:8080/stream.mjpg" };
+const FLUX_VIDEO = {
+  // 1: "http://IP-DU-RASPBERRY:8080/stream.mjpg",
+};
+
 
 // "2026-12-03 07:08:14" (heure UTC envoyée par l'API) -> "3 décembre · 8 h 08"
 function formaterDate(texte) {

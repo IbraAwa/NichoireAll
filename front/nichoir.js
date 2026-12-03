@@ -249,6 +249,32 @@ async function modifierNichoir() {
 }
 
 
+// =====================================================
+//  BONUS : le direct vidéo du Raspberry
+//  Le guide de A à Z : front/BONUS_DIRECT.md
+//  La section HTML (nichoir.html) et le style (style.css) sont déjà faits.
+// =====================================================
+function afficherFlux() {
+  const video = document.getElementById("flux-video");     // la balise <img> du direct
+  const statut = document.getElementById("flux-statut");   // le petit texte en dessous
+
+  // TODO 1 : chercher l'adresse du flux de CE nichoir dans FLUX_VIDEO (commun.js)
+  //          const adresse = FLUX_VIDEO[idNichoir];
+
+  // TODO 2 : pas d'adresse pour ce nichoir (undefined) ?
+  //          -> on garde le message « Pas de caméra en direct… » et on s'arrête : return;
+
+  // TODO 3 : prévoir la panne AVANT de brancher le flux : si l'image ne charge pas,
+  //          video.onerror = () => { … } doit : cacher la vidéo (video.hidden = true),
+  //          écrire « Direct coupé : 5_flux_video.py tourne-t-il sur le Raspberry ? » dans statut,
+  //          et ajouter la classe "erreur" au statut (statut.classList.add("erreur")).
+
+  // TODO 4 : brancher le flux : video.src = adresse;  puis  video.hidden = false;
+  //          et écrire dans statut : `En direct depuis ${adresse}`
+}
+
+
 // 7. C'est parti : une première fois, puis toutes les 5 secondes
 rafraichir();
 setInterval(rafraichir, DELAI_RAFRAICHISSEMENT);
+afficherFlux();   // une seule fois : le flux vidéo, lui, ne s'arrête jamais
