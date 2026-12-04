@@ -56,7 +56,7 @@ Pas de `.env` dans `NichoireAll` ? Créez-le : `cp .env.example .env`, puis `nan
 | Commande | Ça marche si… |
 |---|---|
 | `python3 -c "import config; print(config.NICHOIR_ID, config.API_URL)"` | Le **numéro de votre groupe** et l'adresse du PC du prof s'affichent |
-| Dans Chromium : `http://10.10.24.8:8000/nichoirs` | Du texte entre `[ ]` s'affiche : le Raspberry voit l'API |
+| Dans Chromium : `http://10.10.23.69:8000/nichoirs` | Du texte entre `[ ]` s'affiche : le Raspberry voit l'API |
 | `python3 1_tester_camera.py` | `test.jpg` est créé |
 | `python3 2_tester_detecteur.py` (Ctrl + C pour arrêter) | « Mouvement détecté ! » quand on passe la main |
 | `python3 3_envoyer_une_photo.py` | `Code reçu : 201`, et la photo apparaît sur le site |
