@@ -20,17 +20,19 @@ UTILISATEUR = "eleve"
 
 # Le numéro de VOTRE nichoir, trouvé TOUT SEUL grâce au compte du Raspberry.
 # Pourquoi ? Sur cette branche, tout le monde clone le même code : rien à modifier.
-# Le compte nichoir-3 donne le nichoir 3, le compte nichoir-5 le nichoir 5…
+# Le compte nichoire-3 (ou nichoir-3) donne le nichoir 3, le compte nichoire-5 le nichoir 5…
 
 # getpass sait quel compte est connecté ; re cherche un « motif » dans un texte.
 import getpass
 import re
 
-# Le nom du compte connecté, par ex. "nichoir-3".
+# Le nom du compte connecté, par ex. "nichoire-3".
 _COMPTE = getpass.getuser()
 
-# On cherche le motif « nichoir- suivi de chiffres ». (\d+) = « un ou plusieurs chiffres », qu'on garde.
-_MOTIF = re.fullmatch(r"nichoir-(\d+)", _COMPTE)
+# On cherche le motif « nichoir, un e (facultatif), un tiret (facultatif), puis des chiffres ».
+# e? = « un e ou pas », -? = « un tiret ou pas », (\d+) = « un ou plusieurs chiffres », qu'on garde.
+# re.IGNORECASE : Nichoire-3 marche aussi. Pourquoi tant de souplesse ? Les comptes n'ont pas tous été écrits pareil.
+_MOTIF = re.fullmatch(r"nichoire?-?(\d+)", _COMPTE, re.IGNORECASE)
 
 # Si le motif est trouvé, on prend le nombre ; sinon (un autre compte), on prend le nichoir 1.
 # Pourquoi int(...) ? Les chiffres trouvés sont du texte : "3" devient le nombre 3.

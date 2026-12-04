@@ -3,7 +3,7 @@
 Cette branche contient **tout le code terminé** : les missions 1 et 2 sont corrigées (commentées ligne par ligne), et `config.py` est déjà rempli.
 
 - L'adresse de l'API = le PC du prof, sur le Wi-Fi **EDU**.
-- Le numéro du nichoir est trouvé **tout seul** grâce au compte du Raspberry : `nichoir-3` → nichoir n°3.
+- Le numéro du nichoir est trouvé **tout seul** grâce au compte du Raspberry : `nichoire-3` (ou `nichoir-3`) → nichoir n°3.
 
 Quand vous avez fini les exercices, vous récupérez cette version, vous remontez le matériel, et vous vérifiez que les photos arrivent sur le site.
 
@@ -40,7 +40,7 @@ git clone -b nichoir-termine https://github.com/IbraAwa/NichoireAll NichoireTerm
 
 Le dossier s'appelle `NichoireTermine`, à côté de votre `NichoireAll` : votre travail n'est pas écrasé.
 
-### 2. Reprendre le fichier secret (le mot de passe du site)
+### 2. Reprendre le fichier secret (le mot de passe du SITE)
 
 ```bash
 cp ~/NichoireAll/raspberry/.env ~/NichoireTermine/raspberry/.env
@@ -48,6 +48,8 @@ cd ~/NichoireTermine/raspberry
 ```
 
 Pas de `.env` dans `NichoireAll` ? Créez-le : `cp .env.example .env`, puis `nano .env` (mot de passe donné par le prof).
+
+⚠️ Ce n'est **pas** `Formation` : `Formation` est le mot de passe du **Raspberry** (VNC). Le `.env` contient le mot de passe du compte `eleve` du **site**.
 
 ### 3. Vérifier, dans l'ordre
 
@@ -84,5 +86,5 @@ Attendez 1 minute (le détecteur se réveille), puis passez la main devant : la 
 | `API injoignable` | Le Raspberry et le PC du prof sont-ils **tous les deux sur EDU** ? L'API tourne-t-elle (Docker) ? |
 | `Connexion refusée (401)` | Mauvais mot de passe dans `raspberry/.env` |
 | `400` + `Le nichoir n°… n'existe pas.` | Le prof doit créer ce nichoir sur le site (voir « Côté prof », point 4) |
-| Le numéro affiché n'est pas le bon | Vous n'êtes pas connecté avec le compte `nichoir-<numéro du groupe>` |
+| Le numéro affiché n'est pas le bon | Vous n'êtes pas connecté avec le compte `nichoire-<numéro du groupe>` |
 | Une seule détection, puis plus rien | Le prof règle les 2 potentiomètres du détecteur au minimum |
