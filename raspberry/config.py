@@ -10,7 +10,7 @@
 #  - API en ligne sur Render             : "https://nichoir-api.onrender.com"
 # Pourquoi entre guillemets ? C'est du texte (une chaîne de caractères), pas un nombre.
 # Pourquoi pas de / à la fin ? Les scripts ajoutent eux-mêmes "/photos" ou "/auth/login" derrière.
-API_URL = "http://IP-DU-PC-DU-PROF:8000"
+API_URL = "http://10.10.24.8:8000"
 
 # Le compte du SITE utilisé par le Raspberry pour envoyer les photos.
 # Pourquoi ? L'API refuse les photos des visiteurs : il faut être connecté.
