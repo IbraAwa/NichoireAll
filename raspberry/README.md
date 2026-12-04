@@ -1,5 +1,7 @@
 # Le Raspberry du nichoir
 
+> Exercices finis ? La version terminée, prête à brancher, est sur la branche `nichoir-termine` : voir [NICHOIR_TERMINE.md](../NICHOIR_TERMINE.md).
+
 Ces scripts tournent **sur le Raspberry Pi**, pas sur le PC. Rien à installer : `picamera2`, `gpiozero` et `requests` sont déjà dans Raspberry Pi OS. Pas de venv ici.
 
 ## 1. Récupérer le projet sur le Raspberry

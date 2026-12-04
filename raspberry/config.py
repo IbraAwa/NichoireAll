@@ -1,16 +1,16 @@
 # =====================================================
-#  Les réglages de VOTRE nichoir : c'est le seul fichier à modifier
+#  Les réglages du nichoir  (branche nichoir-termine : déjà rempli, rien à modifier)
 #  Les autres scripts lisent ces valeurs avec : from config import ...
 #  Pourquoi un fichier à part ? Pour changer un réglage à UN seul endroit,
 #  sans toucher au code des autres scripts.
 # =====================================================
 
-# L'adresse de l'API qui reçoit les photos.
-#  - API sur le PC du prof, dans la classe : "http://192.168.1.50:8000"  (remplacez par l'IP du PC)
+# L'adresse de l'API qui reçoit les photos : le PC du prof, sur le Wi-Fi EDU.
+#  - API sur le PC du prof, dans la classe : "http://IP-DU-PC:8000"  (ipconfig sur le PC du prof)
 #  - API en ligne sur Render             : "https://nichoir-api.onrender.com"
 # Pourquoi entre guillemets ? C'est du texte (une chaîne de caractères), pas un nombre.
 # Pourquoi pas de / à la fin ? Les scripts ajoutent eux-mêmes "/photos" ou "/auth/login" derrière.
-API_URL = "http://192.168.1.50:8000"
+API_URL = "http://IP-DU-PC-DU-PROF:8000"
 
 # Le compte du SITE utilisé par le Raspberry pour envoyer les photos.
 # Pourquoi ? L'API refuse les photos des visiteurs : il faut être connecté.
@@ -18,10 +18,23 @@ API_URL = "http://192.168.1.50:8000"
 # Pourquoi ? Ce fichier-ci est sur GitHub, que tout le monde peut lire ; .env, lui, n'y va jamais.
 UTILISATEUR = "eleve"
 
-# Le numéro de VOTRE nichoir (regardez la liste sur le site, ou GET /nichoirs).
-# Pourquoi ? L'API doit savoir dans quel carnet ranger chaque photo.
-# Pas de guillemets : c'est un nombre entier.
-NICHOIR_ID = 1
+# Le numéro de VOTRE nichoir, trouvé TOUT SEUL grâce au compte du Raspberry.
+# Pourquoi ? Sur cette branche, tout le monde clone le même code : rien à modifier.
+# Le compte nichoir-3 donne le nichoir 3, le compte nichoir-5 le nichoir 5…
+
+# getpass sait quel compte est connecté ; re cherche un « motif » dans un texte.
+import getpass
+import re
+
+# Le nom du compte connecté, par ex. "nichoir-3".
+_COMPTE = getpass.getuser()
+
+# On cherche le motif « nichoir- suivi de chiffres ». (\d+) = « un ou plusieurs chiffres », qu'on garde.
+_MOTIF = re.fullmatch(r"nichoir-(\d+)", _COMPTE)
+
+# Si le motif est trouvé, on prend le nombre ; sinon (un autre compte), on prend le nichoir 1.
+# Pourquoi int(...) ? Les chiffres trouvés sont du texte : "3" devient le nombre 3.
+NICHOIR_ID = int(_MOTIF.group(1)) if _MOTIF else 1
 
 # La broche GPIO où est branché le fil OUT (jaune) du détecteur de mouvement.
 # GPIO 17 = la broche physique n° 11.
