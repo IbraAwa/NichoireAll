@@ -145,7 +145,8 @@ Pourquoi ? Parce que tout ce qui concerne « supprimer une photo » est **au mê
 
 ## Les missions
 
-Cette version (branche `version-complete`) a **toutes les missions déjà codées** : supprimer une photo, supprimer un nichoir, modifier un nichoir, et les missions du Raspberry. Les `README.md` des missions restent là pour expliquer le code.
+- **Site et API** : les missions (supprimer une photo, supprimer un nichoir, modifier un nichoir) sont déjà codées. Leurs `README.md` restent là pour expliquer le code.
+- **Raspberry** : 2 missions à écrire vous-mêmes (voir [raspberry/README.md](raspberry/README.md)). La mission 1 est **sans indice**, la mission 2 a un **guide de A à Z**. Les scripts fournis sont commentés ligne par ligne.
 
 ## Les exemples complets à copier
 

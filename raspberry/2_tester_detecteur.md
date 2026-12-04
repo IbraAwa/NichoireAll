@@ -1,6 +1,6 @@
 # 2_tester_detecteur.py — vérifier le détecteur de mouvement
 
-⏱ **10 minutes.** Ce script est **complet** : pas de TODO. Il sert à vérifier que le détecteur est bien branché, avant d'écrire le nichoir complet (mission 3).
+⏱ **10 minutes.** Ce script est **complet** : pas de TODO. Il sert à vérifier que le détecteur est bien branché, avant de lancer le nichoir complet (`4_nichoir.py`).
 
 ## Ce que fait le script
 

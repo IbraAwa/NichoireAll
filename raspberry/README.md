@@ -28,13 +28,17 @@ Chaque script a son **guide** : un fichier `.md` du même nom qui explique tout,
 | Ordre | Script | Guide | À faire | Ça marche si… |
 |---|---|---|---|---|
 | 0 | `config.py` | [config.md](config.md) | Remplir l'adresse de l'API et le numéro du nichoir | Les autres scripts trouvent l'API |
-| 1 | `1_tester_camera.py` | [1_tester_camera.md](1_tester_camera.md) | **Mission 1** : 4 TODO | `test.jpg` apparaît |
+| 1 | `1_tester_camera.py` | [1_tester_camera.md](1_tester_camera.md) | **Mission 1** : sans indice | `test.jpg` apparaît |
 | 2 | `2_tester_detecteur.py` | [2_tester_detecteur.md](2_tester_detecteur.md) | Rien : script complet, pour tester le branchement | « Mouvement détecté ! » |
-| 3 | `3_envoyer_une_photo.py` | [3_envoyer_une_photo.md](3_envoyer_une_photo.md) | **Mission 2** : 3 TODO | `Code reçu : 201` et la photo sur le site |
+| 3 | `3_envoyer_une_photo.py` | [3_envoyer_une_photo.md](3_envoyer_une_photo.md) | **Mission 2** : guide de A à Z | `Code reçu : 201` et la photo sur le site |
 | 4 | `4_nichoir.py` | [4_nichoir.md](4_nichoir.md) | Rien : script complet qui réunit tout, à lire et lancer | Les photos arrivent seules sur le site |
 | Bonus | `5_flux_video.py` | [5_flux_video.md](5_flux_video.md) | Rien : script complet. La partie à écrire est dans le site : [front/BONUS_DIRECT.md](../front/BONUS_DIRECT.md) | On voit la caméra en direct sur la page du nichoir |
 
-**2 missions** (scripts 1 et 3) et **2 scripts fournis** (2 et 4), plus le **bonus du direct vidéo** (5). Dans chaque mission : suis les `TODO` dans l'ordre, puis **efface la ligne `raise NotImplementedError(...)`** juste en dessous. Tant qu'il en reste une, le script s'arrête avec un message qui dit quel TODO il reste.
+**2 missions** (scripts 1 et 3) et **2 scripts fournis** (2 et 4), plus le **bonus du direct vidéo** (5).
+
+- **Mission 1** (`1_tester_camera.py`) : **sans indice**. Le fichier est vide : à vous de chercher (documentation, IA…) et de savoir expliquer chaque ligne.
+- **Mission 2** (`3_envoyer_une_photo.py`) : la plus dure, donc **guidée de A à Z** dans `3_envoyer_une_photo.md`. Une étape, on lance, on vérifie, puis l'étape suivante.
+- **Scripts fournis** (`2_`, `4_`, `5_`, `connexion.py`, `config.py`) : **chaque ligne est commentée** (ce qu'elle fait et pourquoi). Lisez-les avant de les lancer.
 
 Toujours lancer depuis ce dossier : `cd ~/NichoireAll/raspberry`, puis `python3 nom_du_script.py`. Arrêter : **Ctrl + C**.
 
