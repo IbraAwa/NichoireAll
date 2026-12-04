@@ -1,5 +1,5 @@
 # =====================================================
-#  Les réglages du nichoir  (branche nichoir-termine : déjà rempli, rien à modifier)
+#  Les réglages du nichoir  (déjà rempli : rien à modifier)
 #  Les autres scripts lisent ces valeurs avec : from config import ...
 #  Pourquoi un fichier à part ? Pour changer un réglage à UN seul endroit,
 #  sans toucher au code des autres scripts.
@@ -19,7 +19,7 @@ API_URL = "http://10.10.23.69:8000"
 UTILISATEUR = "eleve"
 
 # Le numéro de VOTRE nichoir, trouvé TOUT SEUL grâce au compte du Raspberry.
-# Pourquoi ? Sur cette branche, tout le monde clone le même code : rien à modifier.
+# Pourquoi ? Tout le monde clone le même code : rien à modifier, chaque Raspberry trouve SON numéro.
 # Le compte nichoire-3 (ou nichoir-3) donne le nichoir 3, le compte nichoire-5 le nichoir 5…
 
 # getpass sait quel compte est connecté ; re cherche un « motif » dans un texte.

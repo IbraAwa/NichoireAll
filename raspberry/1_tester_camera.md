@@ -1,12 +1,13 @@
-# Mission 1 — Prendre une photo en Python
+# 1_tester_camera.py — Prendre une photo en Python
 
-⏱ **Environ 30 minutes.** Fichier à écrire : `1_tester_camera.py`.
+⏱ **2 minutes.** Le script est **terminé** et commenté ligne par ligne : on le lance pour vérifier que la caméra marche.
 
-> 🔎 **Mission sans indice.** Ici, pas de pas à pas : vous cherchez vous-mêmes, comme un vrai développeur. Documentation, recherche sur internet, IA : tout est permis. Mais vous devez pouvoir **expliquer chaque ligne** au prof.
+```bash
+cd ~/NichoireAll/raspberry
+python3 1_tester_camera.py
+```
 
-## L'objectif
-
-Écrire un script Python qui :
+## Ce que fait le script
 
 1. allume la caméra du Raspberry ;
 2. prend **une** photo ;
@@ -26,11 +27,10 @@
 - [ ] Le fichier `test.jpg` apparaît dans le dossier `raspberry`.
 - [ ] On voit bien ce que filme la caméra sur la photo.
 - [ ] Relancé une deuxième fois, le script marche encore (la caméra a bien été éteinte).
-- [ ] Vous savez expliquer au prof ce que fait chaque ligne.
 
-## Bloqué trop longtemps ?
+## Ça ne marche pas ?
 
-Appelez le prof. Et pour avancer quand même vers la mission 2, une photo prise à la main suffit :
+Vérifiez la nappe (Raspberry éteint !) et testez la caméra sans Python :
 
 ```bash
 rpicam-still -o test.jpg

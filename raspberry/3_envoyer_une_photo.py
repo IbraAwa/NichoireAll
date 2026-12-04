@@ -1,6 +1,6 @@
 # =====================================================
-#  MISSION 2 : envoyer la photo test.jpg au site (l'API)  (CORRIGÉ, branche nichoir-termine)
-#  Le guide de A à Z est dans : 3_envoyer_une_photo.md
+#  MISSION 2 : envoyer la photo test.jpg au site (l'API)  (terminé)
+#  L'explication de A à Z, étape par étape, est dans : 3_envoyer_une_photo.md
 #  Lancer : python3 3_envoyer_une_photo.py
 # =====================================================
 

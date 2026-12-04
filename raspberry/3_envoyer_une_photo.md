@@ -1,6 +1,6 @@
 # Mission 2 — Envoyer la photo au site, de A à Z
 
-⏱ **Environ 45 minutes.** Fichier à compléter : `3_envoyer_une_photo.py`.
+⏱ **Pour le lancer : 1 minute** (`python3 3_envoyer_une_photo.py`). Le script est **terminé**. Ce guide explique comment on l'a construit, étape par étape : pour comprendre chaque ligne, ou pour le réécrire soi-même.
 
 Ce guide vous tient la main **ligne par ligne**. La règle d'or : **une étape, puis on lance le script, puis on vérifie**. On ne passe à l'étape suivante que si l'étape en cours marche.
 

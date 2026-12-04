@@ -149,7 +149,7 @@ Pourquoi ? Parce que tout ce qui concerne « supprimer une photo » est **au mê
 ## Les missions
 
 - **Site et API** : les missions (supprimer une photo, supprimer un nichoir, modifier un nichoir) sont déjà codées. Leurs `README.md` restent là pour expliquer le code.
-- **Raspberry** : 2 missions à écrire vous-mêmes (voir [raspberry/README.md](raspberry/README.md)). La mission 1 est **sans indice**, la mission 2 a un **guide de A à Z**. Les scripts fournis sont commentés ligne par ligne.
+- **Raspberry** : tous les scripts sont terminés et commentés ligne par ligne (voir [raspberry/README.md](raspberry/README.md)). Pas à pas pour tout lancer : [LANCER_LE_NICHOIR.md](LANCER_LE_NICHOIR.md) et le PDF `slides/Lancer-le-nichoir.pdf`.
 
 ## Les exemples complets à copier
 

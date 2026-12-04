@@ -1,5 +1,5 @@
 # =====================================================
-#  MISSION 1 : prendre UNE photo avec la caméra  (CORRIGÉ, branche nichoir-termine)
+#  MISSION 1 : prendre UNE photo avec la caméra  (terminé)
 #  La mission est expliquée dans : 1_tester_camera.md
 #  Lancer : python3 1_tester_camera.py
 # =====================================================
