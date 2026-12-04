@@ -6,6 +6,9 @@
 #  Lancer : python3 5_flux_video.py   —   Arrêter : Ctrl + C
 #  Puis, depuis un PC du même Wi-Fi : http://IP-DU-RASPBERRY:8080
 #
+#  Le site affiche le direct TOUT SEUL : ce script annonce son adresse à l'API
+#  au démarrage puis toutes les minutes (rien à écrire dans le site, même si l'IP change).
+#
 #  ⚠️ La caméra ne sert qu'à un script à la fois :
 #     arrêtez 4_nichoir.py avant (Ctrl + C, ou : pkill -f 4_nichoir.py).
 # =====================================================
@@ -25,18 +28,30 @@ from http import server
 from socketserver import ThreadingMixIn
 
 # Condition : un « signal » partagé. Pourquoi ? Pour prévenir les navigateurs qu'une nouvelle image est prête.
-from threading import Condition
+# Event : un « drapeau » levé à l'arrêt. Thread : une tâche qui tourne EN MÊME TEMPS que le serveur.
+from threading import Condition, Event, Thread
+
+# requests : pour annoncer l'adresse du direct à l'API (comme la mission 2 envoie une photo).
+import requests
 
 # La caméra, l'encodeur MJPEG (il transforme chaque image vidéo en JPEG) et la sortie vers un fichier/objet.
 from picamera2 import Picamera2
 from picamera2.encoders import MJPEGEncoder
 from picamera2.outputs import FileOutput
 
+# L'adresse de l'API et le numéro du nichoir (config.py), et la connexion au site (connexion.py).
+from config import API_URL, NICHOIR_ID
+from connexion import se_connecter
+
 
 # ---------- Les réglages ----------
 
 # Le « numéro de porte » du direct. Pourquoi 8080 ? L'API utilise déjà 8000 : chacun sa porte.
 PORT = 8080
+
+# Toutes les combien de secondes on rappelle à l'API l'adresse du direct.
+# Pourquoi le répéter ? Si l'IP du Raspberry change, ou si l'API redémarre, le site suit en 1 minute maximum.
+ANNONCE_TOUTES_LES = 60
 
 # Petite taille d'image. Pourquoi ? Un Raspberry Pi 3 reste fluide en 640 x 480, pas en Full HD.
 TAILLE_VIDEO = (640, 480)
@@ -178,6 +193,44 @@ def mon_adresse_ip():
         s.close()
 
 
+# ---------- Annoncer le direct à l'API ----------
+
+def annoncer(adresse):
+    """Dit à l'API l'adresse de notre direct (ou None pour l'effacer). Renvoie True si c'est fait."""
+    # La route de l'API qui range l'adresse du direct de NOTRE nichoir.
+    route = f"{API_URL}/nichoirs/{NICHOIR_ID}/flux"
+    try:
+        # PUT = « remplace » : on envoie l'adresse en JSON, avec la carte d'accès (compte eleve).
+        reponse = requests.put(route, json={"flux_url": adresse}, headers=se_connecter(), timeout=15)
+        # 401 = la session a expiré : on se reconnecte et on réessaie une fois.
+        if reponse.status_code == 401:
+            reponse = requests.put(route, json={"flux_url": adresse}, headers=se_connecter(nouvelle=True), timeout=15)
+        # 200 = l'API a bien rangé l'adresse.
+        return reponse.status_code == 200
+    # Mot de passe absent ou refusé (connexion.py), ou API injoignable : on le signale sans planter.
+    except (RuntimeError, requests.RequestException):
+        return False
+
+
+def annoncer_en_boucle(arret):
+    """Annonce l'adresse au démarrage, puis toutes les minutes, jusqu'à l'arrêt du script."""
+    # Le résultat de la dernière annonce. Pourquoi ? Pour n'afficher un message que quand ça CHANGE.
+    dernier = None
+    # Tant que le drapeau « arrêt » n'est pas levé…
+    while not arret.is_set():
+        # On recalcule l'adresse à chaque fois : si l'IP a changé, l'API reçoit la nouvelle.
+        adresse = f"http://{mon_adresse_ip()}:{PORT}/stream.mjpg"
+        ok = annoncer(adresse)
+        if ok != dernier:
+            if ok:
+                print(f"  ✓ Le site affiche ce direct sur la page du nichoir n°{NICHOIR_ID}")
+            else:
+                print(f"  ✗ Impossible de prévenir l'API ({API_URL}) : vérifiez config.py, .env et le Wi-Fi. On réessaie chaque minute.")
+            dernier = ok
+        # On attend 1 minute… sauf si on lève le drapeau avant (Ctrl + C) : alors on sort tout de suite.
+        arret.wait(ANNONCE_TOUTES_LES)
+
+
 # ---------- Le démarrage ----------
 
 # On crée l'objet caméra.
@@ -198,8 +251,13 @@ ip = mon_adresse_ip()
 # Les adresses à ouvrir. Pourquoi les afficher ? Pas besoin de taper hostname -I ni de deviner.
 print("Direct lancé !")
 print(f"  Page de test     : http://{ip}:{PORT}")
-print(f"  Adresse du flux  : http://{ip}:{PORT}/stream.mjpg   <- à mettre dans front/commun.js")
+print(f"  Adresse du flux  : http://{ip}:{PORT}/stream.mjpg")
 print("Ctrl + C pour arrêter.")
+
+# Le drapeau d'arrêt, et la tâche qui annonce le direct à l'API pendant que le serveur tourne.
+# daemon=True : la tâche s'arrête avec le script.
+arret = Event()
+Thread(target=annoncer_en_boucle, args=(arret,), daemon=True).start()
 
 try:
     # On ouvre la porte 8080 sur toutes les cartes réseau ("") et on sert les navigateurs… pour toujours.
@@ -208,5 +266,9 @@ except KeyboardInterrupt:
     # Ctrl + C : on arrête proprement.
     print("\nDirect arrêté.")
 finally:
+    # On lève le drapeau : la tâche d'annonce s'arrête.
+    arret.set()
+    # On dit à l'API que le direct est fini. Pourquoi ? Le site affiche alors « pas de direct » au lieu d'une image cassée.
+    annoncer(None)
     # Dans tous les cas, on arrête la caméra. Pourquoi ? Sinon elle resterait « occupée » pour le prochain script.
     camera.stop_recording()

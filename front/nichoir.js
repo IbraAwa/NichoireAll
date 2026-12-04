@@ -267,29 +267,53 @@ async function modifierNichoir() {
 //  BONUS : le direct vidéo du Raspberry
 //  Le guide de A à Z : front/BONUS_DIRECT.md
 // =====================================================
-function afficherFlux() {
+// L'adresse du direct actuellement branché ("" = aucun).
+// Pourquoi la garder ? Pour ne PAS recharger l'image si rien n'a changé (sinon le direct clignote).
+let fluxActuel = "";
+
+async function afficherFlux() {
   const video = document.getElementById("flux-video");     // la balise <img> du direct
   const statut = document.getElementById("flux-statut");   // le petit texte en dessous
 
-  // 1. L'adresse du flux de CE nichoir (commun.js)
-  const adresse = adresseSure(FLUX_VIDEO[idNichoir]);   // seulement http:// ou https://
+  // 1. On demande à l'API l'adresse du direct de CE nichoir (le Raspberry l'y a annoncée)
+  let adresse = "";
+  try {
+    const reponse = await fetch(`${API_URL}/nichoirs`);
+    const nichoirs = await reponse.json();
+    const nichoir = nichoirs.find(n => n.id === idNichoir);
+    adresse = adresseSure(nichoir?.flux_url ?? "");   // seulement http:// ou https://
+  } catch {
+    return;   // API injoignable : on garde l'affichage actuel, on réessaiera dans 1 minute
+  }
 
-  // 2. Pas de caméra en direct pour ce nichoir : on garde le message de départ
+  // 2. Rien n'a changé depuis la dernière fois : on ne touche à rien
+  if (adresse === fluxActuel) {
+    return;
+  }
+  fluxActuel = adresse;
+
+  // 3. Pas de direct annoncé pour ce nichoir
   if (!adresse) {
+    video.hidden = true;
+    video.removeAttribute("src");
+    statut.textContent = "Pas de caméra en direct pour ce nichoir.";
+    statut.classList.remove("erreur");
     return;
   }
 
-  // 3. Si l'image ne charge pas (Raspberry éteint, script arrêté…)
+  // 4. Si l'image ne charge pas (Raspberry éteint, script arrêté…)
   video.onerror = () => {
     video.hidden = true;
     statut.textContent = "Direct coupé : 5_flux_video.py tourne-t-il sur le Raspberry ?";
     statut.classList.add("erreur");
+    fluxActuel = "";   // on réessaiera à la prochaine vérification
   };
 
-  // 4. On branche le flux : le navigateur affiche les images au fur et à mesure
+  // 5. On branche le flux : le navigateur affiche les images au fur et à mesure
   video.src = adresse;
   video.hidden = false;
   statut.textContent = `En direct depuis ${adresse}`;
+  statut.classList.remove("erreur");
 }
 
 
@@ -297,4 +321,5 @@ function afficherFlux() {
 afficherSession();
 rafraichir();
 setInterval(rafraichir, DELAI_RAFRAICHISSEMENT);
-afficherFlux();   // une seule fois : le flux vidéo, lui, ne s'arrête jamais
+afficherFlux();                        // le direct : tout de suite…
+setInterval(afficherFlux, DELAI_FLUX);  // … puis toutes les minutes (si le Raspberry change d'adresse)

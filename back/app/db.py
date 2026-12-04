@@ -44,13 +44,18 @@ def mettre_le_schema_a_jour():
     """
     Pour une base créée avant la connexion : on relance schema.sql.
     Les tables qui existent déjà sont gardées (CREATE TABLE IF NOT EXISTS),
-    les nouvelles (utilisateurs, sessions) sont créées.
+    les nouvelles (utilisateurs, sessions) sont créées,
+    et les colonnes ajoutées depuis (flux_url) aussi.
     """
     schema = (SQL_DIR / "schema.sql").read_text(encoding="utf-8")
     schema = schema.replace("CREATE TABLE nichoirs", "CREATE TABLE IF NOT EXISTS nichoirs")
     schema = schema.replace("CREATE TABLE photos", "CREATE TABLE IF NOT EXISTS photos")
     with get_connection() as conn:
         conn.executescript(schema)
+        # Colonne ajoutée plus tard : le direct vidéo. ALTER TABLE garde les nichoirs et les photos.
+        colonnes = [ligne["name"] for ligne in conn.execute("PRAGMA table_info(nichoirs)")]
+        if "flux_url" not in colonnes:
+            conn.execute("ALTER TABLE nichoirs ADD COLUMN flux_url TEXT")
 
 
 # Les comptes. Leurs mots de passe viennent des secrets (back/.env, ou Render), jamais du code.
