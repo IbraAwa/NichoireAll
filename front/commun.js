@@ -11,6 +11,7 @@ const API_URL = "http://localhost:8000";
 // Exemple : const FLUX_VIDEO = { 1: "http://192.168.1.42:8080/stream.mjpg" };
 const FLUX_VIDEO = {
   // 1: "http://IP-DU-RASPBERRY:8080/stream.mjpg",
+  5: "http://10.10.23.83:8080/stream.mjpg",   // nichoir 5 (Raspberry nichoire-5)
 };
 
 
