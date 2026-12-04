@@ -18,6 +18,8 @@ NichoireAll/
 
 **[⬇️ Télécharger le PDF des slides du jour 3](https://github.com/IbraAwa/NichoireAll/raw/main/slides/Nichoir-connecte-Jour-3.pdf)**
 
+**[⬇️ Télécharger l'aide-mémoire : quoi taper à la place des exemples des slides](https://github.com/IbraAwa/NichoireAll/raw/main/slides/Aide-memoire-Jour-3.pdf)**
+
 Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe quel ordinateur, même sans internet.
 
 ## 🔐 La connexion : qui a le droit de faire quoi ?
