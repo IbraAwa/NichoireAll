@@ -22,6 +22,12 @@ NichoireAll/
 
 **[⬇️ Télécharger l'aide-mémoire : quoi taper à la place des exemples des slides](https://github.com/IbraAwa/NichoireAll/raw/main/slides/Aide-memoire-Jour-3.pdf)**
 
+## 📋 Le cahier des charges : du prototype au vrai nichoir dans le jardin
+
+**[⬇️ Télécharger le cahier des charges complet (PDF, 185 slides)](https://github.com/IbraAwa/NichoireAll/raw/main/slides/Cahier-des-charges-Nichoir-connecte.pdf)**
+
+Tout pour commander, construire, connecter et mettre en ligne de vrais nichoirs : exigences, matériel, énergie (secteur, PoE, solaire), réseau jusqu'au nichoir, plans du nichoir à grenier technique, logiciel, hébergement en production, fournisseurs et budget en 3 gammes, cadre légal, planning, tests, maintenance et risques.
+
 Un clic suffit : pas besoin de cloner le projet. Le PDF s'ouvre sur n'importe quel ordinateur, même sans internet.
 
 ## 🔐 La connexion : qui a le droit de faire quoi ?
