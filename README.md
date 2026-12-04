@@ -123,6 +123,7 @@ python run.py
 | `POST` | `/nichoirs` | Ajouter un nichoir | 🔐 connecté |
 | `PUT` | `/nichoirs/<id>` | Modifier un nichoir | 🔐 connecté |
 | `DELETE` | `/nichoirs/<id>` | Supprimer un nichoir et ses photos | 🔐 connecté |
+| `PUT` | `/nichoirs/<id>/flux` | Le Raspberry annonce l'adresse de son direct vidéo (`5_flux_video.py`) | 🔐 connecté |
 | `GET` | `/photos` · `/photos?nichoir_id=2` | Liste des photos | tout le monde (visiteur compris) |
 | `POST` | `/photos` | Ajouter une photo | 🔐 connecté |
 | `GET` | `/photos/<id>/image` | Afficher une image | tout le monde (visiteur compris) |

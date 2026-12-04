@@ -3,7 +3,9 @@
 INSERT INTO nichoirs (name, location) VALUES
 ('Nichoir 1', 'Cour de récréation'),
 ('Nichoir 2', 'Jardin'),
-('Nichoir 3', 'Préau');
+('Nichoir 3', 'Préau'),
+('Nichoir 4', 'Potager'),
+('Nichoir 5', 'Entrée de l''école');
 
 INSERT INTO photos (nichoir_id, species, image_url, taken_at) VALUES
 (1, 'Mésange charbonnière',

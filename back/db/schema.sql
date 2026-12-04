@@ -1,7 +1,8 @@
 CREATE TABLE nichoirs (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     name     TEXT NOT NULL,
-    location TEXT
+    location TEXT,
+    flux_url TEXT              -- adresse du direct vidéo, annoncée par le Raspberry (NULL = pas de direct)
 );
 
 CREATE TABLE photos (

@@ -13,6 +13,7 @@ from app.features.nichoirs.get_nichoirs.endpoint import bp as get_nichoirs_bp
 from app.features.nichoirs.create_nichoir.endpoint import bp as create_nichoir_bp
 from app.features.nichoirs.update_nichoir.endpoint import bp as update_nichoir_bp
 from app.features.nichoirs.delete_nichoir.endpoint import bp as delete_nichoir_bp
+from app.features.nichoirs.set_flux.endpoint import bp as set_flux_bp
 
 # ---- Connexion ----
 from app.features.auth.login.endpoint import bp as login_bp
@@ -48,6 +49,7 @@ def create_app():
     app.register_blueprint(create_nichoir_bp)
     app.register_blueprint(update_nichoir_bp)
     app.register_blueprint(delete_nichoir_bp)
+    app.register_blueprint(set_flux_bp)
     app.register_blueprint(get_photos_bp)
     app.register_blueprint(create_photo_bp)
     app.register_blueprint(get_photo_image_bp)

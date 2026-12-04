@@ -1,112 +1,45 @@
-# Bonus — Le direct vidéo sur le site
+# BONUS · Le direct vidéo sur le site
 
-⏱ **Environ 30 minutes.** Voir en direct, sur la page d'un nichoir, ce que filme sa caméra.
+⏱ **5 minutes.** Il n'y a **plus rien à écrire** : le direct s'affiche tout seul.
 
-## Ce que tu vas construire
-
-Sur la page `nichoir.html?id=1`, une nouvelle partie **« La caméra en direct »** affiche la vidéo de la caméra du Raspberry. Si le Raspberry est éteint, un message le dit. Si le nichoir n'a pas de caméra en direct, un autre message le dit.
-
-## Le chemin de la vidéo
+## Comment ça marche
 
 ```
-Raspberry : python3 5_flux_video.py   (petit serveur web, port 8080)
-   │  http://192.168.1.42:8080/stream.mjpg
-   ▼  Wi-Fi
-commun.js    FLUX_VIDEO = { 1: "http://192.168.1.42:8080/stream.mjpg" }
+Raspberry : python3 5_flux_video.py
+   │  au démarrage, puis toutes les minutes :
+   │  PUT /nichoirs/3/flux   {"flux_url": "http://10.10.23.83:8080/stream.mjpg"}   (compte eleve)
    ▼
-nichoir.js   afficherFlux() : trouve l'adresse du nichoir 1, la donne à l'image
+API : range l'adresse dans la base (colonne flux_url de la table nichoirs)
+   │
    ▼
-nichoir.html <img id="flux-video">  → le navigateur affiche la vidéo
+Site : la page du nichoir lit GET /nichoirs toutes les minutes
+       et met l'adresse dans <img id="flux-video">
 ```
 
-Ici, **pas d'API** : le site va chercher la vidéo directement sur le Raspberry. L'API, elle, garde seulement les photos.
+- **Aucune adresse à écrire** dans `commun.js` : c'est le Raspberry qui donne la sienne.
+- **L'IP du Raspberry change ?** Il renvoie la nouvelle dans la minute, et le site suit.
+- **On arrête le script (Ctrl + C) ?** Il efface son adresse : le site affiche « Pas de caméra en direct ».
+- Ça marche pour **les 5 groupes** en même temps : chacun annonce le direct de **son** nichoir (le numéro vient du compte `nichoire-N`).
 
-## Ce qui est déjà fait pour toi
+## Le code
 
-- La section HTML dans `nichoir.html` (sous la dernière photo) :
-
-```html
-<h2 class="section-titre">La caméra en direct</h2>
-<section class="flux cadre">
-  <div class="video">
-    <img id="flux-video" alt="Le nichoir en direct" hidden>
-  </div>
-  <p class="statut" id="flux-statut">Pas de caméra en direct pour ce nichoir.</p>
-</section>
-```
-
-- Le style dans `style.css` (partie « BONUS · Le direct vidéo ») : un écran noir en 4/3 dans un cadre.
-- L'appel `afficherFlux();` tout en bas de `nichoir.js`.
-- Le script du Raspberry : `raspberry/5_flux_video.py`.
-
-## Les étapes
-
-| Étape | Fichier | Ce que tu fais | Temps |
-|---|---|---|---|
-| 1 | Raspberry | Lancer `python3 5_flux_video.py` et noter l'**adresse du flux** | 5 min |
-| 2 | `front/commun.js` | Mettre l'adresse dans `FLUX_VIDEO` | 5 min |
-| 3 | `front/nichoir.js` | Coder `afficherFlux()` : 4 TODO | 15 min |
-| 4 | Navigateur | Tester les 3 cas | 5 min |
-
-### Étape 1 — Le Raspberry
-
-Arrête `4_nichoir.py` s'il tourne (la caméra ne sert qu'à un script à la fois), puis :
-
-```bash
-cd ~/NichoireAll/raspberry
-python3 5_flux_video.py
-```
-
-Ouvre la **page de test** affichée (`http://…:8080`) dans le navigateur du PC : tu dois voir la vidéo. Note l'**adresse du flux** (celle qui finit par `/stream.mjpg`).
-
-### Étape 2 — `commun.js`
-
-Le dictionnaire `FLUX_VIDEO` relie un numéro de nichoir à l'adresse de son flux. Enlève les `//` devant la ligne d'exemple et mets **ton** adresse et **ton** numéro de nichoir :
-
-```js
-const FLUX_VIDEO = {
-  1: "http://192.168.1.42:8080/stream.mjpg",
-};
-```
-
-Plusieurs nichoirs en direct ? Une ligne par nichoir, séparées par des virgules.
-
-### Étape 3 — `nichoir.js`, la fonction `afficherFlux()`
-
-Suis les TODO dans l'ordre :
-
-| TODO | Ce que tu écris | Indice |
-|---|---|---|
-| 1 | La variable `adresse` | `FLUX_VIDEO[idNichoir]` : on cherche dans le dictionnaire avec le numéro du nichoir de la page |
-| 2 | Pas d'adresse ? On s'arrête | `if (!adresse) { return; }` : le message « Pas de caméra en direct… » reste |
-| 3 | Prévoir la panne | `video.onerror = () => { … }` : cacher l'image, écrire le message, ajouter la classe `erreur` |
-| 4 | Brancher le flux | `video.src = adresse;`, `video.hidden = false;`, puis le texte « En direct depuis … » |
-
-> 💡 Pourquoi le TODO 3 **avant** le TODO 4 ? Le navigateur commence à charger l'image dès qu'on lui donne `src`. Si la panne arrive tout de suite, il faut que `onerror` soit déjà prêt.
-
-> 💡 Bloqué ? Demande à l'IA : *« En JavaScript, comment afficher un flux MJPEG dans une balise img, et afficher un message si l'image ne charge pas ? Explique chaque ligne. »*
-
-### Étape 4 — Tester les 3 cas
-
-Ouvre `nichoir.html?id=1` (ton nichoir) :
-
-| Cas | Ce que tu dois voir |
+| Où | Quoi |
 |---|---|
-| Le Raspberry filme | La vidéo, et « En direct depuis http://… » |
-| Tu arrêtes `5_flux_video.py` (Ctrl + C) puis tu recharges la page | « Direct coupé : 5_flux_video.py tourne-t-il sur le Raspberry ? » en rouge |
-| Un nichoir sans adresse dans `FLUX_VIDEO` (ex. `?id=2`) | « Pas de caméra en direct pour ce nichoir. » |
+| `raspberry/5_flux_video.py` | `annoncer()` et `annoncer_en_boucle()` : le PUT toutes les minutes |
+| `back/app/features/nichoirs/set_flux/` | La slice `PUT /nichoirs/<id>/flux` (🔐 connecté) |
+| `front/nichoir.js` | `afficherFlux()` : lit `flux_url` dans `GET /nichoirs`, toutes les minutes (`DELAI_FLUX` dans `commun.js`) |
 
-## C'est réussi quand…
+## Tester
 
-- [ ] La vidéo de la caméra bouge sur la page de ton nichoir.
-- [ ] Les 3 cas du tableau donnent le bon message.
-- [ ] Tu sais expliquer pourquoi le site va chercher la vidéo sur le Raspberry et pas dans l'API.
+1. Sur le Raspberry : `pkill -f 4_nichoir.py` (la caméra ne sert qu'à un script à la fois), puis `python3 5_flux_video.py`.
+2. Il doit afficher `✓ Le site affiche ce direct sur la page du nichoir n°…`.
+3. Sur le site, ouvre la page de ce nichoir : le direct apparaît (au plus tard 1 minute après).
 
 ## Ça bloque ?
 
 | Ce que tu vois | Ce que ça veut dire |
 |---|---|
-| « Pas de caméra en direct » sur ton nichoir | Le numéro dans `FLUX_VIDEO` n'est pas celui de la page (`?id=…`) |
-| « Direct coupé » alors que le script tourne | Mauvaise adresse, ou le PC n'est pas sur le même Wi-Fi que le Raspberry |
-| Rien sur le site Render, mais ça marche en local | Normal : un site en `https` ne peut pas afficher une image en `http`. Le direct se regarde avec le site ouvert en local |
-| La console (F12) dit `FLUX_VIDEO is not defined` | `commun.js` a une faute : une virgule ou une accolade manque |
+| « Pas de caméra en direct pour ce nichoir. » | Le script ne tourne pas, ou il n'a pas encore pu prévenir l'API : attends 1 minute |
+| « Direct coupé : 5_flux_video.py tourne-t-il… » | L'adresse est connue, mais le Raspberry ne répond plus (éteint, script arrêté brutalement, autre Wi-Fi) |
+| `✗ Impossible de prévenir l'API` sur le Raspberry | `API_URL` dans `config.py`, le fichier `.env`, ou le Wi-Fi |
+| Rien sur le site en ligne (Render, en https) | Un site `https` ne peut pas afficher une image `http` : ouvre le site en local |

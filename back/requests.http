@@ -94,3 +94,21 @@ Content-Type: application/json
   "name": "Nichoir du jardin",
   "location": "Près du grand chêne"
 }
+
+### Annoncer le direct vidéo du nichoir n°5 (c'est 5_flux_video.py qui le fait, toutes les minutes)
+PUT http://localhost:8000/nichoirs/5/flux
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "flux_url": "http://10.10.23.83:8080/stream.mjpg"
+}
+
+### Effacer le direct (le script le fait quand on l'arrête)
+PUT http://localhost:8000/nichoirs/5/flux
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "flux_url": null
+}
